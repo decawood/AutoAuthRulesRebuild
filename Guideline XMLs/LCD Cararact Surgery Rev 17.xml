@@ -1,0 +1,526 @@
+<guideline contenttype="Guideline" displayorder="17" guidelinestatus="Active" hsim="lcd034413v053" idguideline="21155"
+    mcg="L34413R017" mcgtype="LCD" product="MCR" type="lcd" interactive="true">
+    <title>LCD Cataract Surgery (L34413) Revision 17</title>
+    <mcg>L34413R017</mcg>
+    <breadcrumb>
+        <para>
+            <ulink url="index.htm">Medicare Compliance</ulink>
+            <emphasis role="bold"> &gt;</emphasis>
+            <ulink url="mcr_lcd_ct.htm" class="nav-link-toc" product="mcr" hsim="mcr_lcd_ct">Local Coverage
+                Determinations (LCDs by Contract Type)</ulink>
+            <emphasis role="bold"> &gt;</emphasis>
+            <ulink url="mcr_lcd_ab.htm" class="nav-link-toc" product="mcr" hsim="mcr_lcd_ab">A/B MACs</ulink>
+            <emphasis role="bold"> &gt;</emphasis>
+            <ulink url="lcdNav8.htm" class="nav-link-toc" product="mcr" hsim="lcdNav8">Jurisdiction J (Palmetto GBA)
+            </ulink>
+            <emphasis role="bold"> &gt;</emphasis>LCD Cataract Surgery (L34413) Revision 17
+        </para>
+    </breadcrumb><guideline-sect2 role="Contractor Information" id="ContractorInformation_lcd034413v053" logic_type="1"
+        contentsource="75" contenttype="Section" displayorder="2" idguideline="21155" idsection="4343268"
+        path="/Contractor_Information" SectionStructure="DataTable" SectionFlavor="ContractorInformation">
+        <heading>Contractor Information</heading>
+        <table role="mcr_lcd" pubname="MCR" frame="topbot">
+            <tgroup cols="4">
+                <colspec colname="col_Contractor Name" colwidth="" />
+                <colspec colname="col_Contract Type" colwidth="" />
+                <colspec colname="col_Contract Number" colwidth="" />
+                <colspec colname="col_Jurisdiction" colwidth="" />
+                <colspec colname="col_State(s)" colwidth="" />
+                <thead>
+                    <row>
+                        <entry colname="col_Contractor Name" colsep="1" align="center" namest="col_Contractor Name"
+                            nameend="col_Contractor Name">Contractor Name</entry>
+                        <entry colname="col_Contract Type" colsep="1" align="center" namest="col_Contract Type"
+                            nameend="col_Contract Type">Contract Type</entry>
+                        <entry colname="col_Contract Number" colsep="1" align="center" namest="col_Contract Number"
+                            nameend="col_Contract Number">Contract Number</entry>
+                        <entry colname="col_Jurisdiction" colsep="1" align="center" namest="col_Jurisdiction"
+                            nameend="col_Jurisdiction">Jurisdiction</entry>
+                        <entry colname="col_State(s)" colsep="1" align="center" namest="col_State(s)"
+                            nameend="col_State(s)">State(s)</entry>
+                    </row>
+                </thead>
+                <tbody>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B MAC</entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">10111 - MAC A</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - J</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Alabama</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B MAC</entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">10112 - MAC B</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - J</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Alabama</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B MAC</entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">10211 - MAC A</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - J</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Georgia</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B MAC</entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">10212 - MAC B</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - J</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Georgia</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B MAC</entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">10311 - MAC A</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - J</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Tennessee</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B MAC</entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">10312 - MAC B</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - J</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Tennessee</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11201 - MAC A</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">South Carolina</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11202 - MAC B</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">South Carolina</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11301 - MAC A</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Virginia</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11302 - MAC B</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">Virginia</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11401 - MAC A</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">West Virginia</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11402 - MAC B</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">West Virginia</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11501 - MAC A</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">North Carolina</entry>
+                    </row>
+                    <row rowsep="seperator">
+                        <entry colname="col_LCD_ContractorName" rowsep="0" colsep="0" align="left">Palmetto GBA</entry>
+                        <entry colname="col_LCD_ContractType" rowsep="0" colsep="0" align="left">A and B and HHH MAC
+                        </entry>
+                        <entry colname="col_LCD_ContractNumber" rowsep="0" colsep="0" align="left">11502 - MAC B</entry>
+                        <entry colname="col_LCD_Jurisdiction" rowsep="0" colsep="0" align="left">J - M</entry>
+                        <entry colname="col_LCD_State" rowsep="0" colsep="0" align="left">North Carolina</entry>
+                    </row>
+                </tbody>
+            </tgroup>
+        </table>
+    </guideline-sect2><guideline-sect2 role="Effective Date/Revision Effective Date" logic_type="1" contentsource="77"
+        contenttype="Section" displayorder="3" id="EffectiveDate/RevisionEffectiveDate_lcd034413v053"
+        idguideline="21155" idsection="4343269" path="/Effective_Date/Revision_Effective_Date"
+        SectionStructure="TextOnly" SectionFlavor="EffectiveDate">
+        <heading>Effective Date/Revision Effective Date</heading>
+        <para>Original effective date: 10/01/2015</para>
+        <para>Revision effective date: 11/21/2024</para>
+    </guideline-sect2><guideline-sect2 id="CoverageIndications,Limitations,and/orMedicalNecessity_lcd034413v053"
+        logic_type="2" role="Coverage Indications, Limitations, and/or Medical Necessity" contentsource="1"
+        contenttype="Section" displayorder="4" idguideline="21155" idsection="4343270"
+        path="/Coverage_Indications,_Limitations,_and/or_Medical_Necessity" isautoauthorization="true"
+        SectionStructure="ParentChild" SectionFlavor="CoverageIndicationsLimitationsAndOrMedicalNecessity">
+        <heading>Coverage Indications, Limitations, and/or Medical Necessity</heading>
+        <itemizedlist>
+            <listitem indication_id="D96FA3C0CCD754B3">
+                <autoauthsectiontext>The healthcare resource is/was needed for appropriate care of the patient because
+                    of</autoauthsectiontext>
+                <para>Cataract Surgery (lens extraction) may be covered for <listlogic type="1">
+                        <emphasis>1 or more</emphasis> of the following
+                    </listlogic>
+                    <footnoteref linkend="flcd034413v053_16_1_26" cl="cl_f_1" display_value="A" />
+                    <footnoteref linkend="flcd034413v053_15_1_98" cl="cl_f_2" display_value="B" />
+                    <footnoteref linkend="flcd034413v053_3604_1_98" cl="cl_f_3" display_value="C" />
+                    <footnoteref linkend="flcd034413v053_3333_15_98" cl="cl_f_4" display_value="D" />
+                    <footnoteref linkend="flcd034413v053_010101" cl="cl_f_5" display_value="E" />
+                    <citation db_id="34413053" linkend="cit_34413053" cl="cl_c_1" display_value="1" />:
+                </para>
+                <itemizedlist>
+                    <listitem indication_id="B1B932E41ADCFE79">
+                        <para>Cataract causing symptomatic (ie, causing patient to seek medical attention) impairment of
+                            visual function not correctable with tolerable change in glasses or contact lenses,
+                            lighting, or non-operative means resulting in specific activity limitations and/or
+                            participation restrictions including, but not limited to, reading, viewing television,
+                            driving, or meeting vocational or recreational needs</para>
+                    </listitem>
+                    <listitem indication_id="1023FEE947586D17">
+                        <para>Concomitant intraocular disease (eg, diabetic retinopathy or intraocular tumor) requiring
+                            monitoring or treatment that is prevented by presence of cataract</para>
+                    </listitem>
+                    <listitem indication_id="ED2CB211A3FCBC07">
+                        <para>Lens-induced disease threatening vision or ocular health (including, but not limited to,
+                            phacomorphic or phacolytic glaucoma)</para>
+                    </listitem>
+                    <listitem indication_id="CB1BB2558F241F2D">
+                        <para>High probability of accelerating cataract development as result of concomitant or
+                            subsequent procedure (eg, pars plana vitrectomy, iridocyclectomy, procedure for ocular
+                            trauma) and treatments such as external beam irradiation</para>
+                    </listitem>
+                    <listitem indication_id="E917D60282BB127C">
+                        <para>Cataract interfering with performance of vitreoretinal surgery</para>
+                    </listitem>
+                    <listitem indication_id="E94ED6E0F08B170C">
+                        <para>Intolerable anisometropia or aniseikonia uncorrectable with glasses or contact lenses
+                            exists as result of lens extraction in first eye (despite satisfactorily corrected monocular
+                            visual acuity).</para>
+                    </listitem>
+                </itemizedlist>
+            </listitem>
+            <listitem indication_id="468DD7DE6CD16344">
+                <autoauthsectiontext>The healthcare resource is/was not covered because of</autoauthsectiontext>
+                <para>Cataract Surgery is <listlogic type="D">
+                        <emphasis>NOT COVERED</emphasis> for <emphasis>ANY</emphasis> of the following
+                    </listlogic>
+                    <footnoteref linkend="flcd034413v053_15_1_98" display_value="B" cl="cl_f_6" />
+                    <citation db_id="34413053" linkend="cit_34413053" cl="cl_c_2" display_value="1" />:
+                </para>
+                <itemizedlist>
+                    <listitem indication_id="D51B6C8573769141">
+                        <para>Advanced technology prosthetic lenses</para>
+                    </listitem>
+                </itemizedlist>
+            </listitem>
+        </itemizedlist>
+    </guideline-sect2><guideline-sect2 id="Description_lcd034413v053" logic_type="1" role="Description"
+        contentsource="1" contenttype="Section" displayorder="5" idguideline="21155" idsection="4343271"
+        path="/Description" SectionStructure="TextOnly" SectionFlavor="Description">
+        <heading>Description</heading>
+        <para>Cataract is defined as an opacity or loss of optical clarity of the crystalline lens. Cataract development
+            follows a continuum extending from minimal changes in the crystalline lens to the extreme stage of total
+            opacity. Cataracts may be due to a variety of causes. Age-related cataract (senile cataract) is the most
+            common type found in adults. Other types are pediatric (both congenital and acquired), traumatic, toxic, and
+            secondary (meaning the result of another disease process) cataract.</para>
+        <para>Most cataracts are not visible to the naked eye until they become dense enough (mature or hypermature) to
+            cause blindness. However, a cataract at any stage of development can be observed through a sufficiently
+            dilated pupil using a slit lamp biomicroscope. In settings where this instrument is unavailable (eg, skilled
+            nursing facility), a direct ophthalmoscope can be used to assess the degree to which the fundus reflectivity
+            (red reflex) is impaired by the ocular media. There is no scientifically proven medical treatment for
+            cataracts.</para>
+        <para>In general, cataract surgery is performed to alleviate visual impairments attributable to lens opacity.
+            There are uncommon situations when lens extraction becomes medically necessary for anatomic rather than
+            optical reasons. These include lens-induced angle closure (eg, microspherophakia) and lens subluxation (eg,
+            Marfan syndrome). In other situations, cataract extraction might be medically indicated with relatively less
+            opacity because of intolerable optical imbalance. Most commonly, this would be due to surgically induced
+            anisometropia (a significant difference in refractive errors between the eyes) or aniseikonia (a difference
+            in magnification as a result of prior lens extraction in the one eye). Some patients may elect lens removal
+            and replacement primarily for refractive benefits to reduce their dependence on spectacles. Such elective
+            procedures are not medically necessary and are called "refractive lens exchanges" to distinguish them from
+            medically indicated cataract surgery. Finally, advanced cataracts may need to be removed to properly
+            visualize, treat, and monitor retinal disease, apart from the patient's visual symptoms and potential.
+        </para>
+    </guideline-sect2><guideline-sect2 id="CMSNationalCoveragePolicy_lcd034413v053" logic_type="1"
+        role="CMS National Coverage Policy" contentsource="1" contenttype="Section" displayorder="6" idguideline="21155"
+        idsection="4343272" path="/CMS_National_Coverage_Policy" SectionStructure="TextOnly"
+        SectionFlavor="CMSNationalCoveragePolicy">
+        <heading>CMS National Coverage Policy</heading>
+        <para>Title XVIII of the Social Security Act §1862(a)(7) excludes routine physical examinations.</para>
+        <para>Title XVIII of the Social Security Act, §1862(a)(1)(A) allows coverage and payment for only those services
+            that are considered to be reasonable and necessary for the diagnosis or treatment of illness or injury or to
+            improve the functioning of a malformed body member.</para>
+        <para>42 CFR §411.15 (b)(2) and (o)(1)&amp;(2) Particular services excluded from coverage.</para>
+        <para>42 CFR §416.65 Covered surgical procedures.</para>
+        <para>CMS Internet-Only Manual, Pub. 100-03, Medicare National Coverage Determinations (NCD) Manual, Chapter 1,
+            Part 1, §80.10, Phaco-Emulsification Procedure-Cataract Extraction.</para>
+    </guideline-sect2><guideline-sect2 role="Related Articles" logic_type="1" contentsource="78" contenttype="Section"
+        displayorder="7" id="RelatedArticles_lcd034413v053" idguideline="21155" idsection="4343273"
+        path="/Related_Articles" SectionStructure="ParentChild" SectionFlavor="RelatedArticles">
+        <heading>Related Articles</heading>
+        <itemizedlist>
+            <listitem indication_id="19026C477797FA60">
+                <para><a href="https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=56613"
+                        target="_blank">A56613 - Billing and Coding: Cataract Surgery</a></para>
+            </listitem>
+            <listitem indication_id="42E99443BAC0A740">
+                <para><a href="https://www.cms.gov/medicare-coverage-database/view/article.aspx?articleid=53047"
+                        target="_blank">A53047 - Billing and Coding: Complex Cataract Surgery: Appropriate Use and
+                        Documentation</a></para>
+            </listitem>
+        </itemizedlist>
+    </guideline-sect2><guideline-sect2 contentsource="1" contenttype="Section" displayorder="8"
+        id="References_lcd034413v053" idguideline="21155" idsection="4343274" logic_type="1" path="/References"
+        role="References" SectionFlavor="References" SectionStructure="References">
+        <heading>References</heading>
+        <citationlist>
+            <citationitem db_id="34413053" id="cit_34413053">
+                <format>Medicare Coverage Database Local Coverage Determination documents. [Internet] Centers for
+                    Medicare and Medicaid Services. Accessed at:
+                    https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=34413&amp;ver=53&amp;.</format>
+            </citationitem>
+        </citationlist>
+    </guideline-sect2><guideline-sect2 contentsource="14" contenttype="Section" displayorder="9"
+        id="Footnotes_lcd034413v053" idguideline="21155" idsection="4343275" logic_type="1" path="/Footnotes"
+        role="Footnotes" SectionFlavor="Footnotes" SectionStructure="Footnotes">
+        <heading>Footnotes</heading>
+        <footnote id="flcd034413v053_16_1_26" display_value="A" cl="cl_f_1">
+            <para>This policy statement defines the medical necessity for cataract and other lens extraction in adults,
+                and specifies the required documentation of the preoperative evaluation necessary to justify the
+                procedure. This A/B Medicare Administrative Contractor encourages but does not require providers to use
+                the framework of the International Classification of Functioning, Disability, and Health to organize the
+                information related to relevant structural/functional impairments, activity limitations and/or
+                participation restrictions, and any environmental factors influencing the decision to recommend cataract
+                surgery.</para>
+        </footnote>
+        <footnote id="flcd034413v053_15_1_98" display_value="B" cl="cl_f_2">
+            <para>Medicare will consider coverage of cataract surgery for circumstances not listed. Coverage will be
+                based on documentation that supports medical necessity and is compatible with the accepted standards of
+                medical care. Medicare coverage extends only to standard non-correcting prosthetic lenses. Advanced
+                technology prosthetic lenses are not covered.</para>
+        </footnote>
+        <footnote id="flcd034413v053_3604_1_98" display_value="C" cl="cl_f_3">
+            <para>The Snellen chart is frequently used as a screening tool to measure visual acuity. However, testing
+                using high contrast letters viewed in dark room conditions can underestimate the functional impairments
+                caused by some cataracts in common real-life situations (eg, glare conditions, poor contrast
+                environments, reading, halos and starbursts at night, and impaired optical quality causing monocular
+                diplopia and ghosting). An evaluation of visual acuity alone can neither rule in nor rule out the need
+                for surgery. Visual acuity should be recorded and considered in the context of the patient's visual
+                impairment and other ocular findings.</para>
+        </footnote>
+        <footnote id="flcd034413v053_3333_15_98" display_value="D" cl="cl_f_4">
+            <para>Surgery is generally not performed in both eyes during the same surgical session because of the
+                potential for bilateral visual loss. The publication, Cataract in the Adult Eye, Preferred Practice
+                Pattern
+                <reg />, by the American Academy of Ophthalmology
+                <reg />, describes circumstances under which bilateral cataract surgery might be an option (eg, a
+                significant cataract in the second eye). In the more common situation, where surgery is performed
+                sequentially on separate days for bilateral visually symptomatic cataracts, the appropriate interval
+                between the first-eye surgery and second-eye surgery is influenced by several factors: the patient's
+                visual needs; the patient's preferences; visual function in the second eye; the medical and refractive
+                stability of the first eye; the need to restore binocular vision and resolve anisometropia; an adequate
+                interval of time has elapsed to evaluate and treat early postoperative complications in first eye, such
+                as endophthalmitis; and/or logistical and travel considerations of the patient.
+            </para>
+        </footnote>
+        <footnote id="flcd034413v053_010101" display_value="E" cl="cl_f_5">
+            <para>
+                <emphasis>Documentation Requirements:</emphasis> The following documentation must be present in the
+                medical chart: <emphasis> For Visually-Symptomatic Cataract: (1)</emphasis> A statement indicating
+                specific symptomatic (ie, causing the patient to seek medical attention) impairment of visual function
+                resulting in specific activity limitations and/or participation restrictions. Such activities would
+                typically include, but are not limited to, reading, viewing television, driving, or meeting vocational
+                or recreational expectations. The patient's words should be included in the statement where possible.
+                <emphasis>(2)</emphasis> A statement or measurements indicating that the patient's impairment of visual
+                function is believed not to be correctable with a tolerable change in glasses or contact lenses.
+                <emphasis>(3)</emphasis> A current best-corrected Snellen visual acuity must be recorded at a distance
+                or near, if the primary visual impairment is near. Acuity is determined by a careful refraction under
+                standard testing conditions. Neither uncorrected visual acuity nor corrected acuity with the patient's
+                current prescription will satisfy this requirement. The refraction may be performed by the surgeon or by
+                suitably trained staff in the surgeon's practice as permitted by law. As indicated, a Snellen visual
+                acuity alone can neither rule in nor rule out the need for surgery, but should be considered in the
+                context of the patient's visual impairment and other ocular findings. The degree of lens opacity should
+                correlate with the impairment of corrected visual acuity when cataract is the primary cause of visual
+                compromise. <emphasis>(4)</emphasis> When one or more concomitant ocular diseases are present that
+                potentially affect visual function (eg, macular degeneration or diabetic retinopathy), the medical
+                record should indicate that cataract is believed to be significantly contributing to the patient's
+                visual impairment. <emphasis>(5)</emphasis> A statement that the patient desires surgical correction,
+                that the risks, benefits, and alternatives have been explained, and that a reasonable expectation exists
+                that lens surgery will significantly improve both the visual and functional status of the patient.
+                <emphasis>Second-Eye Surgery:</emphasis> The patient and the ophthalmologist should discuss the
+                benefits, risks, need, and timing of second-eye surgery evaluating and taking into account the above
+                factors. Whether at the time of assessment for surgery on the patient's first eye, or thereafter, the
+                patient must sign a consent for surgery on the second eye. If assessment for surgery on the second eye
+                is performed after assessment for surgery on the first eye, this may be a compensable service even if
+                performed in the global period of the first eye since it is separate and additional work to
+                post-operative evaluation of the operated eye. However, this A/B Medicare Administrative Contractor
+                (MAC) would consider the need for a separate service to be rare and must be justified with
+                documentation. If the decision to perform cataract extraction in both eyes is made prior to the first
+                (sequential) cataract extraction, the documentation must support the medical necessity for each
+                procedure to be performed. <emphasis>Other Types of Cataract:</emphasis> A statement indicating that the
+                appropriate medical condition or circumstance exists and the specific reason for surgical intervention
+                (eg, "Cataract surgery is being performed to establish clear media for the treatment (or monitoring) of
+                diabetic retinopathy"). A statement that the patient desires surgical correction, that the risks,
+                benefits, and alternatives have been explained, and that the patient understands that the surgery is
+                being done to address the medical condition or circumstance. If vision is specifically not expected to
+                improve, the statement should include the patient's understanding of that fact. <emphasis>All Types of
+                    Cataract:</emphasis> An appropriate preoperative ophthalmologic evaluation should be documented,
+                which generally includes a comprehensive ophthalmologic exam (or its equivalent components occurring
+                over a series of visits). Preoperative testing for elective cases should be performed and completed in a
+                location other than the operating room suite, ideally prior to the surgical date to allow the following:
+                consideration of all surgical options by the surgeon; and patient time in a non-surgical environment to
+                make an unbiased decision to undergo the proposed surgery and to select the performing surgeon. NOTE:
+                Certain examination components may be appropriately excluded based on the specific condition and/or
+                urgency of surgical intervention. Ancillary testing should occur (as appropriate) in the establishment
+                or exclusion of medical necessity. This should be directed by specific patient complaint or symptom
+                where possible. For example (other reasonable examples are possible): <emphasis>(1)</emphasis> Glare
+                testing/brightness acuity testing reducing corrected visual acuity combined with a complaint of
+                difficulty driving at night might support medical necessity. <emphasis>(2)</emphasis> Corrected Snellen
+                visual acuity testing under low-contrast conditions or formal contrast sensitivity testing that uncover
+                or demonstrate functional impairments correlated with the patient's symptoms might support medical
+                necessity. <emphasis>(3)</emphasis> A B-scan ultrasound test that demonstrates a total retinal
+                detachment in the presence of "no light perception" vision and a cataract that obscures the view of the
+                inside of the eye would likely not support medical necessity in the circumstance of "visually
+                symptomatic" cataract. <emphasis>Anticipated Placement of an Intraocular Lens:</emphasis> Since the
+                patient and surgeon determine the medical necessity for cataract surgery, only the surgeon may order and
+                receive reimbursement for the professional component of an A-scan or partial coherence interferometry
+                service. For circumstances where an adequate view of the intraocular structures cannot be obtained
+                because of dense cataract, B-scan ultrasound testing should be considered to assess such structures and
+                determine the need for surgery. B-scans performed without documented evidence of a dense cataract or
+                evidence that the cataract precluded visualization of the posterior segment of the eye including the
+                vitreous and/or retina will be considered not medically necessary. The following ancillary tests are not
+                routinely indicated in the preoperative workup for cataract surgery, and if performed, will not be
+                considered a covered benefit unless medical necessity is defended by a statement in the patient's
+                record: potential vision testing, corneal topography, anterior or posterior segment ocular coherence
+                tomography, formal visual fields, fluorescein angiography, external photography, corneal
+                pachymetry/specular microscopy, specialized color vision testing, electrophysiologic testing, fundus
+                photography, extended ophthalmoscopy, and ophthalmic ultrasound B-scan. In general, any performed
+                ancillary testing must be conducted so as not to deliberately bias the decision toward the performance
+                of surgery (eg, glare testing done on abnormally high settings inconsistent with the instructions of the
+                testing device's manufacturer, etc.). Documentation supporting the medical necessity should be legible,
+                maintained in the patient's medical record, and must be made available to the A/B MAC upon request.
+            </para>
+        </footnote>
+    </guideline-sect2><guideline-sect2 role="Revision History" logic_type="1" contentsource="73" contenttype="Section"
+        displayorder="10" id="RevisionHistory_lcd034413v053" idguideline="21155" idsection="4343276"
+        path="/Revision_History" SectionStructure="ParentChild" SectionFlavor="RevisionHistory">
+        <heading>Revision History</heading>
+        <itemizedlist>
+            <listitem indication_id="69350DDBB6D27676">
+                <para>
+                    <ulink url="lcd034413v051.htm" product="mcr" hsim="lcd034413v051">LCD Cataract Surgery (L34413)
+                        Revision 16</ulink>, Effective between 05/26/2022 - 11/20/2024
+                </para>
+            </listitem>
+            <listitem indication_id="5B8BCF229B7CAC5F">
+                <para>
+                    <ulink url="lcd034413v045.htm" product="mcr" hsim="lcd034413v045">LCD Cataract Surgery (L34413)
+                        Revision 15</ulink>, Effective between 10/10/2019 - 05/25/2022
+                </para>
+            </listitem>
+            <listitem indication_id="49F339884A82F434">
+                <para>
+                    <ulink url="lcd034413v042.htm" product="mcr" hsim="lcd034413v042">LCD Cataract Surgery (L34413)
+                        Revision 14</ulink>, Effective between 06/13/2019 - 10/09/2019
+                </para>
+            </listitem>
+            <listitem indication_id="9C3FADD32486E243">
+                <para>
+                    <ulink url="lcd034413v039.htm" product="mcr" hsim="lcd034413v039">LCD Cataract Surgery (L34413)
+                        Revision 13</ulink>, Effective between 02/26/2018 - 06/12/2019
+                </para>
+            </listitem>
+            <listitem indication_id="DB6081E1F766DCF2">
+                <para>Cataract Surgery - Revision 12, Effective between 01/29/2018 - 02/25/2018</para>
+            </listitem>
+            <listitem indication_id="36AEE3449A38513D">
+                <para>Cataract Surgery - Revision 11, Effective between 07/10/2017 - 01/28/2018</para>
+            </listitem>
+            <listitem indication_id="62A2B8758F6F6526">
+                <para>Cataract Surgery - Revision 10, Effective between 06/11/2017 - 07/09/2017</para>
+            </listitem>
+            <listitem indication_id="C1F88031F89459D9">
+                <para>Cataract Surgery - Revision 9, Effective between 05/11/2017 - 06/10/2017</para>
+            </listitem>
+            <listitem indication_id="9DCEE8B5FDC4499C">
+                <para>Cataract Surgery - Revision 8, Effective between 10/01/2016 - 05/10/2017</para>
+            </listitem>
+            <listitem indication_id="17FC0B0EE6648B06">
+                <para>Cataract Surgery - Revision 7, Effective between 05/19/2016 - 09/30/2016</para>
+            </listitem>
+            <listitem indication_id="2FF4AD5228E320A2">
+                <para>Cataract Surgery - Revision 6, Effective between 03/14/2016 - 05/18/2016</para>
+            </listitem>
+            <listitem indication_id="99A9BBE65C46C492">
+                <para>Cataract Surgery - Revision 5, Effective between 03/14/2016 - N/A</para>
+            </listitem>
+            <listitem indication_id="99A8FFA35D028192">
+                <para>Cataract Surgery - Revision 4, Effective between 03/14/2016 - N/A</para>
+            </listitem>
+            <listitem indication_id="66C0332E094C4990">
+                <para>Cataract Surgery - Revision 3, Effective between 10/01/2015 - 03/13/2016</para>
+            </listitem>
+            <listitem indication_id="72E1C62C5A9BE0A6">
+                <para>Cataract Surgery - Revision 2, Effective between 10/01/2015 - N/A</para>
+            </listitem>
+            <listitem indication_id="72E20AE359572FA6">
+                <para>Cataract Surgery - Revision 1, Effective between 10/01/2015 - N/A</para>
+            </listitem>
+        </itemizedlist>
+    </guideline-sect2><guideline-sect2 contentsource="8" contenttype="Section" displayorder="11"
+        id="Codes_lcd034413v053" idguideline="21155" idsection="4343277" logic_type="1" path="/Codes" role="Codes"
+        SectionFlavor="Codes" SectionStructure="Codes">
+        <heading>Codes</heading>
+        <codes type="CPT®">66830, 66840, 66850, 66852, 66920, 66940, 66982, 66983, 66984, 66987, 66988, 66989, 66991
+        </codes>
+    </guideline-sect2>
+    <metatags>
+        <codedescriptions>Extracapsular cataract removal with insertion of intraocular lens prosthesis (1 stage
+            procedure), manual or mechanical technique (eg, irrigation and aspiration or phacoemulsification); with
+            endoscopic cyclophotocoagulation; Extracapsular cataract removal with insertion of intraocular lens
+            prosthesis (1 stage procedure), manual or mechanical technique (eg, irrigation and aspiration or
+            phacoemulsification); with insertion of intraocular (eg, trabecular meshwork, supraciliary, suprachoroidal)
+            anterior segment aqueous drainage device, without extraocular reservoir, internal approach, one or more;
+            Extracapsular cataract removal with insertion of intraocular lens prosthesis (1 stage procedure), manual or
+            mechanical technique (eg, irrigation and aspiration or phacoemulsification); without endoscopic
+            cyclophotocoagulation; Extracapsular cataract removal with insertion of intraocular lens prosthesis (1-stage
+            procedure), manual or mechanical technique (eg, irrigation and aspiration or phacoemulsification), complex,
+            requiring devices or techniques not generally used in routine cataract surgery (eg, iris expansion device,
+            suture support for intraocular lens, or primary posterior capsulorrhexis) or performed on patients in the
+            amblyogenic developmental stage; with endoscopic cyclophotocoagulation; Extracapsular cataract removal with
+            insertion of intraocular lens prosthesis (1-stage procedure), manual or mechanical technique (eg, irrigation
+            and aspiration or phacoemulsification), complex, requiring devices or techniques not generally used in
+            routine cataract surgery (eg, iris expansion device, suture support for intraocular lens, or primary
+            posterior capsulorrhexis) or performed on patients in the amblyogenic developmental stage; with insertion of
+            intraocular (eg, trabecular meshwork, supraciliary, suprachoroidal) anterior segment aqueous drainage
+            device, without extraocular reservoir, internal approach, one or more; Extracapsular cataract removal with
+            insertion of intraocular lens prosthesis (1-stage procedure), manual or mechanical technique (eg, irrigation
+            and aspiration or phacoemulsification), complex, requiring devices or techniques not generally used in
+            routine cataract surgery (eg, iris expansion device, suture support for intraocular lens, or primary
+            posterior capsulorrhexis) or performed on patients in the amblyogenic developmental stage; without
+            endoscopic cyclophotocoagulation; Intracapsular cataract extraction with insertion of intraocular lens
+            prosthesis (1 stage procedure); Removal of lens material; aspiration technique, 1 or more stages; Removal of
+            lens material; extracapsular (other than 66840, 66850, 66852); Removal of lens material; intracapsular;
+            Removal of lens material; pars plana approach, with or without vitrectomy; Removal of lens material;
+            phacofragmentation technique (mechanical or ultrasonic) (eg, phacoemulsification), with aspiration; Removal
+            of secondary membranous cataract (opacified posterior lens capsule and/or anterior hyaloid) with
+            corneo-scleral section, with or without iridectomy (iridocapsulotomy, iridocapsulectomy);</codedescriptions>
+    </metatags>
+    <para type="notice" id="mcgfooter">Copyright © 2026 MCG Health, LLC</para>
+    <para type="notice" id="rights">All Rights Reserved</para>
+    <para type="notice" id="cptcopyright">CPT copyright 2025 American Medical Association. All rights reserved.</para>
+    <para type="notice" id="mcrDisclaimer">&lt;b&gt;Local Coverage Determinations (LCDs)&lt;/b&gt; are policy statements
+        by Medicare Administrative Contractors that identify the circumstances under which particular services are
+        considered reasonable and necessary under Title XVIII of the Social Security Act, Section 1862(a)(1)(A). MCG
+        Health does not create the LCDs but may have made minor modifications in the language of the LCDs for clarity or
+        to facilitate documentation in MCG software solutions.</para>
+</guideline>
