@@ -42,6 +42,7 @@ export const getObjectiveGuideline = (hsim, metricMode) => api(`/api/objective-g
 
 export const getPrecisionPreview = ({
   precisionThreshold,
+  userAgreementThreshold,
   useConfidenceThreshold,
   confidenceThreshold,
   useSynapseUtilizationRateFilter,
@@ -51,6 +52,7 @@ export const getPrecisionPreview = ({
 }) => {
   const params = new URLSearchParams({
     precisionThreshold: String(precisionThreshold),
+    userAgreementThreshold: String(userAgreementThreshold ?? 90),
     useConfidenceThreshold: String(Boolean(useConfidenceThreshold)),
     confidenceThreshold: String(confidenceThreshold),
     useSynapseUtilizationRateFilter: String(Boolean(useSynapseUtilizationRateFilter)),

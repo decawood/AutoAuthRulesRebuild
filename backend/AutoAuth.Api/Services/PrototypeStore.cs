@@ -68,6 +68,7 @@ public sealed class PrototypeStore
         existing.EligibleIndicationIds = update.EligibleIndicationIds;
         existing.MedicalNecessityBucket = DeduplicateBucket(update.MedicalNecessityBucket);
         existing.PrecisionThreshold = update.PrecisionThreshold;
+        existing.UserAgreementThreshold = update.UserAgreementThreshold;
         existing.UseConfidenceThreshold = update.UseConfidenceThreshold;
         existing.ConfidenceThreshold = update.ConfidenceThreshold;
         existing.UseSynapseUtilizationRateFilter = update.UseSynapseUtilizationRateFilter;

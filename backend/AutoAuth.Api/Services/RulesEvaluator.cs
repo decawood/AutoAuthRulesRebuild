@@ -199,6 +199,13 @@ public sealed class RulesEvaluator(PrototypeStore store, ObjectiveGuidelineServi
             Passed: true,
             Detail: "Precision is used to find and add candidates to the bucket. Saved bucket membership drives this evaluation.");
 
+        yield return new ConditionResult(
+            Label: "User agreement filter setting",
+            Expected: $"Last staging filter >= {rule.UserAgreementThreshold:0.#}% user agreement",
+            Actual: bucketPathways.Count == 0 ? "No bucket pathways on this request" : string.Join(", ", bucketPathways.Select(pathway => $"{pathway.DisplayName} {FormatOptionalPercent(pathway.UserAgreement)}")),
+            Passed: true,
+            Detail: "User agreement is used with precision to find and add candidates to the bucket. Saved bucket membership drives this evaluation.");
+
         if (rule.UseConfidenceThreshold)
         {
             var confidenceQualified = bucketPathways
@@ -255,6 +262,7 @@ public sealed class RulesEvaluator(PrototypeStore store, ObjectiveGuidelineServi
                     Item: item,
                     DisplayName: result.IndicationName,
                     Precision: result.Precision,
+                    UserAgreement: item.UserAgreement,
                     Confidence: result.Confidence,
                     PathwayMet: result.PathwayMet,
                     RequiredLeafIds: [result.IndicationId],
@@ -306,6 +314,7 @@ public sealed class RulesEvaluator(PrototypeStore store, ObjectiveGuidelineServi
             Item: item,
             DisplayName: item.PathwayText,
             Precision: item.Precision,
+            UserAgreement: item.UserAgreement,
             Confidence: item.Confidence,
             PathwayMet: childEvidence.Count > 0 && childEvidence.All(child => child.Passed),
             RequiredLeafIds: childEvidence.Select(child => child.Evidence.PathwayId).ToList(),
@@ -349,6 +358,7 @@ public sealed class RulesEvaluator(PrototypeStore store, ObjectiveGuidelineServi
             Item: item,
             DisplayName: item.PathwayText,
             Precision: item.Precision,
+            UserAgreement: item.UserAgreement,
             Confidence: item.Confidence,
             PathwayMet: pathwayMet,
             RequiredLeafIds: requiredLeafIds,
@@ -387,7 +397,7 @@ public sealed class RulesEvaluator(PrototypeStore store, ObjectiveGuidelineServi
         return evidence.EvidenceSource switch
         {
             MedicalNecessityEvidenceSource.ProviderAttestation => "This ALL child is explicitly allowed to be satisfied by provider attestation.",
-            MedicalNecessityEvidenceSource.SynapseException => $"Saved Synapse exception. Precision was {FormatOptionalPercent(evidence.Precision)} against a {evidence.PrecisionThreshold:0.#}% staging threshold when saved.",
+            MedicalNecessityEvidenceSource.SynapseException => $"Saved Synapse exception. Precision was {FormatOptionalPercent(evidence.Precision)} against a {evidence.PrecisionThreshold:0.#}% threshold and user agreement was {FormatOptionalPercent(evidence.UserAgreement)} against a {evidence.UserAgreementThreshold:0.#}% threshold when saved.",
             MedicalNecessityEvidenceSource.Synapse => "This ALL child is satisfied by the saved Synapse-produced pathway result.",
             _ => "Unknown evidence source."
         };
@@ -477,6 +487,7 @@ public sealed class RulesEvaluator(PrototypeStore store, ObjectiveGuidelineServi
         MedicalNecessityBucketItem Item,
         string DisplayName,
         decimal? Precision,
+        decimal? UserAgreement,
         decimal? Confidence,
         bool PathwayMet,
         IReadOnlyList<string> RequiredLeafIds,

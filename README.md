@@ -7,7 +7,7 @@ The prototype has two local apps plus local data inputs:
 - `backend/AutoAuth.Api`: ASP.NET Core API with an in-memory rules engine, demo authorization requests, mock Synapse indication results, and evaluation audit history.
 - `frontend`: React app for configuring rules, running demo authorizations, reviewing the rule execution trail, and inspecting objective indication criteria.
 - `Guideline XMLs`: local guideline XML exports used by the Objective indications screen.
-- `Precision Recall Data`: local performance workbook used to populate precision, recall, and agreement metrics when indication IDs match.
+- `Precision Recall Data`: local performance workbook used to populate precision, accuracy (user agreement), and recall metrics when indication IDs match.
 
 ## What The Prototype Shows
 
@@ -18,7 +18,7 @@ The prototype has two local apps plus local data inputs:
 - Mixed-evidence ALL pathways: required children can be explicitly covered by Synapse, provider attestation, or a saved Synapse exception.
 - Pathway threshold mode: customers can require more met saved bucket pathways than the base guideline threshold.
 - Objective indications: guideline XML sections marked `isautoauthorization="true"` render as nested, guideline-style indication rows.
-- Precision and recall context: matched workbook rows populate metric columns; guidelines with no matched metric rows use clearly labeled sample metrics.
+- Precision, user agreement (accuracy), and recall context: matched workbook rows populate separate metric columns; guidelines with no matched metric rows use clearly labeled sample metrics.
 - Projected reviewer usage: objective indication rows show deterministic provider, payer, and provider-plus-payer selection-rate context for demos.
 - Auditability: every evaluation shows which rules fired, which conditions passed or failed, and what action was taken.
 - Local-only operation: demo data and audit entries are in memory and disappear when the backend stops.
@@ -78,7 +78,7 @@ frontend/
   package.json                       Vite/React scripts
 
 Guideline XMLs/                      Local guideline XML exports
-Precision Recall Data/               Local precision/recall workbook
+Precision Recall Data/               Local precision/recall/accuracy workbook
 requirements/
   requirements.md                    Product requirements
   ui-spec.md                         Frontend UI specification

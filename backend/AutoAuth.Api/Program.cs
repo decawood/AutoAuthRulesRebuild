@@ -78,6 +78,7 @@ app.MapGet("/api/objective-guidelines", (string? metricMode, ObjectiveGuidelineS
 
 app.MapGet("/api/objective-guidelines/precision-preview", (
     decimal? precisionThreshold,
+    decimal? userAgreementThreshold,
     bool? useConfidenceThreshold,
     decimal? confidenceThreshold,
     bool? useSynapseUtilizationRateFilter,
@@ -88,6 +89,7 @@ app.MapGet("/api/objective-guidelines/precision-preview", (
 {
     return Results.Ok(guidelines.PrecisionPreview(
         precisionThreshold ?? 90m,
+        userAgreementThreshold ?? 90m,
         useConfidenceThreshold ?? false,
         confidenceThreshold ?? 90m,
         useSynapseUtilizationRateFilter ?? false,

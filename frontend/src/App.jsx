@@ -44,7 +44,7 @@ const utilizationReferenceLabels = {
 };
 
 const viewLabels = {
-  configure: 'Rule configuration',
+  configure: 'Medical Necessity Buckets',
   simulator: 'Simulator',
   objective: 'Objective indications',
   audit: 'Audit trail'
@@ -61,7 +61,11 @@ const metricDefinitions = {
   },
   precision: {
     term: 'Precision',
-    definition: 'Of what Synapse selected, how much the human also selected'
+    definition: 'Of the cases Synapse selected, the percentage the human also selected (positive predictive value)'
+  },
+  userAgreement: {
+    term: 'User agreement',
+    definition: 'The percentage of all reviewed cases where Synapse and the human agreed (accuracy)'
   },
   providerUsage: {
     term: 'Provider selected',
@@ -356,7 +360,8 @@ function RuleCard({ rule, onSaveRule, metricMode }) {
     setDraft(rule);
   }, [rule]);
 
-  const precisionThreshold = Number(draft.precisionThreshold ?? draft.confidenceThreshold ?? 90);
+  const precisionThreshold = Number(draft.precisionThreshold ?? 90);
+  const userAgreementThreshold = Number(draft.userAgreementThreshold ?? 90);
   const confidenceThreshold = Number(draft.confidenceThreshold ?? 90);
   const useConfidenceThreshold = Boolean(draft.useConfidenceThreshold);
   const useSynapseUtilizationRateFilter = Boolean(draft.useSynapseUtilizationRateFilter);
@@ -370,6 +375,7 @@ function RuleCard({ rule, onSaveRule, metricMode }) {
       try {
         const data = await getPrecisionPreview({
           precisionThreshold,
+          userAgreementThreshold,
           useConfidenceThreshold,
           confidenceThreshold,
           useSynapseUtilizationRateFilter,
@@ -395,6 +401,7 @@ function RuleCard({ rule, onSaveRule, metricMode }) {
     };
   }, [
     precisionThreshold,
+    userAgreementThreshold,
     useConfidenceThreshold,
     confidenceThreshold,
     useSynapseUtilizationRateFilter,
@@ -479,17 +486,6 @@ function RuleCard({ rule, onSaveRule, metricMode }) {
             />
           </label>
 
-          <label className="wide">
-            <span>Precision threshold: {formatPercent(precisionThreshold)}</span>
-            <input
-              type="range"
-              min="50"
-              max="100"
-              value={precisionThreshold}
-              onChange={(event) => updateDraft('precisionThreshold', Number(event.target.value))}
-            />
-          </label>
-
           {getRuleMode(draft.mode) === 'PathwayThreshold' && (
             <label>
               <span>Minimum pathways</span>
@@ -504,27 +500,51 @@ function RuleCard({ rule, onSaveRule, metricMode }) {
           )}
         </div>
 
-        <div className="confidence-filter">
-          <label className="check-control">
+        <div className="threshold-filter-row">
+          <label className="threshold-filter-control confidence-slider">
+            <span>Precision threshold: {formatPercent(precisionThreshold)}</span>
             <input
-              type="checkbox"
-              checked={useConfidenceThreshold}
-              onChange={(event) => updateDraft('useConfidenceThreshold', event.target.checked)}
+              type="range"
+              min="50"
+              max="100"
+              value={precisionThreshold}
+              onChange={(event) => updateDraft('precisionThreshold', Number(event.target.value))}
             />
-            <span>Apply Synapse confidence filter</span>
           </label>
-          {useConfidenceThreshold && (
-            <label className="confidence-slider">
-              <span>Synapse confidence threshold: {formatPercent(confidenceThreshold)}</span>
+
+          <label className="threshold-filter-control confidence-slider">
+            <span>User agreement threshold: {formatPercent(userAgreementThreshold)}</span>
+            <input
+              type="range"
+              min="50"
+              max="100"
+              value={userAgreementThreshold}
+              onChange={(event) => updateDraft('userAgreementThreshold', Number(event.target.value))}
+            />
+          </label>
+
+          <div className="confidence-filter">
+            <label className="check-control">
               <input
-                type="range"
-                min="50"
-                max="100"
-                value={confidenceThreshold}
-                onChange={(event) => updateDraft('confidenceThreshold', Number(event.target.value))}
+                type="checkbox"
+                checked={useConfidenceThreshold}
+                onChange={(event) => updateDraft('useConfidenceThreshold', event.target.checked)}
               />
+              <span>Apply Synapse confidence filter</span>
             </label>
-          )}
+            {useConfidenceThreshold && (
+              <label className="confidence-slider">
+                <span>Synapse confidence threshold: {formatPercent(confidenceThreshold)}</span>
+                <input
+                  type="range"
+                  min="50"
+                  max="100"
+                  value={confidenceThreshold}
+                  onChange={(event) => updateDraft('confidenceThreshold', Number(event.target.value))}
+                />
+              </label>
+            )}
+          </div>
         </div>
 
         <div className="utilization-filter">
@@ -647,6 +667,12 @@ function PathwayPreviewSummary({ preview, status, bucketCount, onOpen }) {
             <span>guidelines</span>
             <strong>{preview.pathwayCount}</strong>
             <span>pathways</span>
+            {preview.synapseExceptionCount > 0 && (
+              <>
+                <strong>{preview.synapseExceptionCount}</strong>
+                <span>exception options</span>
+              </>
+            )}
             <strong>{bucketCount}</strong>
             <span>in bucket</span>
           </div>
@@ -731,7 +757,7 @@ function PathwayDrawer({ open, preview, bucket = [], onAddToBucket, onRemoveFrom
         <div className="drawer-header">
           <div>
             <p className="eyebrow">Matching pathways</p>
-            <h2>{preview?.guidelineCount ?? 0} guidelines, {preview?.pathwayCount ?? 0} pathways</h2>
+            <h2>{preview?.guidelineCount ?? 0} guidelines, {preview?.pathwayCount ?? 0} pathways{preview?.synapseExceptionCount ? `, ${preview.synapseExceptionCount} exception options` : ''}</h2>
           </div>
           <Button variant="outline" onClick={onClose}>Close</Button>
         </div>
@@ -806,8 +832,9 @@ function PathwayDrawer({ open, preview, bucket = [], onAddToBucket, onRemoveFrom
                               <span>{item.logicText || item.logicType || 'Pathway'}</span>
                             </div>
                             <div className="bucket-item__meta">
-                              <Badge variant={badgeVariant(agreementTone(item.precision))}>{formatPercent(item.precision)}</Badge>
-                              <Badge variant={badgeVariant(metricTone(item.confidence))}>{formatPercent(item.confidence)}</Badge>
+                              <Badge variant={badgeVariant(metricTone(item.precision))}>Precision {formatPercent(item.precision)}</Badge>
+                              <Badge variant={badgeVariant(metricTone(item.userAgreement))}>User agreement {formatPercent(item.userAgreement)}</Badge>
+                              <Badge variant={badgeVariant(metricTone(item.confidence))}>Confidence {formatPercent(item.confidence)}</Badge>
                               {preview?.useSynapseUtilizationRateFilter && currentPreviewNode && !currentPreviewNode.items?.length && (
                                 <UtilizationComparisonBadge node={currentPreviewNode} referenceSource={preview.utilizationReferenceSource} />
                               )}
@@ -820,7 +847,8 @@ function PathwayDrawer({ open, preview, bucket = [], onAddToBucket, onRemoveFrom
                                     <strong>{child.pathwayText}</strong>
                                     <div className="bucket-item__meta">
                                       <Badge variant="info-subtle">{evidenceSourceLabels[child.evidenceSource] ?? child.evidenceSource}</Badge>
-                                      <Badge variant={badgeVariant(agreementTone(currentChildPrecision(child, item, previewNodeMap)))}>{formatPercent(currentChildPrecision(child, item, previewNodeMap))}</Badge>
+                                      <Badge variant={badgeVariant(metricTone(currentChildPrecision(child, item, previewNodeMap)))}>Precision {formatPercent(currentChildPrecision(child, item, previewNodeMap))}</Badge>
+                                      <Badge variant={badgeVariant(metricTone(currentChildUserAgreement(child, item, previewNodeMap)))}>User agreement {formatPercent(currentChildUserAgreement(child, item, previewNodeMap))}</Badge>
                                       {savedExceptionStatus(child, item, previewNodeMap) && (
                                         <Badge variant={savedExceptionStatus(child, item, previewNodeMap).variant}>
                                           {savedExceptionStatus(child, item, previewNodeMap).label}
@@ -901,6 +929,10 @@ function PreviewNode({
   const satisfiedAll = isSatisfiedAllNode(node);
   const utilizationFilterActive = Boolean(preview?.useSynapseUtilizationRateFilter);
   const failsUtilizationFilter = utilizationFilterActive && !node.isUtilizationQualified;
+  const failedMetricThresholds = [
+    !node.isPrecisionQualified ? 'Precision' : null,
+    !node.isUserAgreementQualified ? 'User agreement' : null
+  ].filter(Boolean);
   const statusVariant = node.isExample
     ? 'neutral'
     : selectable
@@ -911,7 +943,7 @@ function PreviewNode({
         ? 'warning'
       : node.isTriggerable
         ? 'info-subtle'
-      : node.isPrecisionQualified
+      : node.isPrecisionQualified || node.isUserAgreementQualified
         ? 'warning'
         : 'neutral';
   const statusText = node.isExample
@@ -922,9 +954,11 @@ function PreviewNode({
         ? 'Needs evidence'
       : failsUtilizationFilter
         ? 'Utilization mismatch'
+      : failedMetricThresholds.length > 0
+        ? `Below ${failedMetricThresholds.join(' and ')}`
       : node.isTriggerable
         ? 'Matches filter'
-      : node.isPrecisionQualified
+      : node.isPrecisionQualified || node.isUserAgreementQualified
         ? 'Partial'
         : 'Not met';
 
@@ -950,8 +984,9 @@ function PreviewNode({
           {node.logicText && <span>{node.logicText}</span>}
         </div>
         <div className="preview-node__metrics">
-          <Badge variant={badgeVariant(agreementTone(node.precision))}>{formatPercent(node.precision)}</Badge>
-          <Badge variant={badgeVariant(metricTone(node.confidence))}>{formatPercent(node.confidence)}</Badge>
+          <Badge variant={badgeVariant(metricTone(node.precision))}>Precision {formatPercent(node.precision)}</Badge>
+          <Badge variant={badgeVariant(metricTone(node.userAgreement))}>User agreement {formatPercent(node.userAgreement)}</Badge>
+          <Badge variant={badgeVariant(metricTone(node.confidence))}>Confidence {formatPercent(node.confidence)}</Badge>
           {utilizationFilterActive && !hasChildren && (
             <UtilizationComparisonBadge node={node} referenceSource={preview.utilizationReferenceSource} />
           )}
@@ -1000,12 +1035,13 @@ function AllEvidenceSelector({ groupKey, children, preview, selections, onChange
             <div className="evidence-row__summary">
               <strong>{child.text}</strong>
               <div className="bucket-item__meta">
-                <Badge variant={badgeVariant(agreementTone(child.precision))}>{formatPercent(child.precision)}</Badge>
-                <Badge variant={badgeVariant(metricTone(child.confidence))}>{formatPercent(child.confidence)}</Badge>
+                <Badge variant={badgeVariant(metricTone(child.precision))}>Precision {formatPercent(child.precision)}</Badge>
+                <Badge variant={badgeVariant(metricTone(child.userAgreement))}>User agreement {formatPercent(child.userAgreement)}</Badge>
+                <Badge variant={badgeVariant(metricTone(child.confidence))}>Confidence {formatPercent(child.confidence)}</Badge>
                 {preview?.useSynapseUtilizationRateFilter && (
                   <UtilizationComparisonBadge node={child} referenceSource={preview.utilizationReferenceSource} />
                 )}
-                {exceptionAvailable && <Badge variant="warning">Below current filter</Badge>}
+                {exceptionAvailable && <Badge variant="warning">Below Precision or User agreement threshold</Badge>}
               </div>
             </div>
             <div className="evidence-choice-row">
@@ -1320,7 +1356,7 @@ function GuidelineDetail({ guideline, metricMode }) {
         <div>
           <p className="eyebrow">Guideline indications</p>
           <h2>{guidelineLabel(summary)}</h2>
-          <p>Showing auto-authorization indication criteria parsed from the guideline XML. Metrics use projected sample values by default, with real spreadsheet precision available in demo settings and projected provider/payer usage for each indication.</p>
+          <p>Showing auto-authorization indication criteria parsed from the guideline XML. Metrics use projected sample values by default, with real spreadsheet precision and accuracy available in demo settings and projected provider/payer usage for each indication.</p>
         </div>
         <div className="objective-hero__badges">
           <Badge variant="info-subtle">{summary.productCode}</Badge>
@@ -1346,12 +1382,19 @@ function GuidelineDetail({ guideline, metricMode }) {
           tone={metricTone(metrics?.confidence)}
         />
         <ObjectiveMetric
-          label="Precision / user agreement"
-          value={formatPercent(metrics?.agreementAgree)}
-          helper={metrics?.agreementDisagree == null ? undefined : `${formatPercent(metrics.agreementDisagree)} disagree`}
-          tone={agreementTone(metrics?.agreementAgree)}
+          label="Precision"
+          value={formatPercent(metrics?.precision)}
+          tone={metricTone(metrics?.precision)}
           definition={metricDefinitions.precision}
           definitionsId="objective-precision-metric-definition"
+        />
+        <ObjectiveMetric
+          label="User agreement"
+          value={formatPercent(metrics?.userAgreement)}
+          helper={metrics?.userDisagreement == null ? undefined : `${formatPercent(metrics.userDisagreement)} disagree`}
+          tone={agreementTone(metrics?.userAgreement)}
+          definition={metricDefinitions.userAgreement}
+          definitionsId="objective-user-agreement-metric-definition"
         />
         <ObjectiveMetric
           label="Recall"
@@ -1404,10 +1447,18 @@ function GuidelineDetail({ guideline, metricMode }) {
               <span># Met (AI)</span>
               <span>Synapse Confidence</span>
               <span className="guideline-table__head-cell guideline-table__head-cell--with-info">
-                Precision / User Agreement
+                Precision
                 <MetricDefinitionTooltip
                   id="objective-precision-header-definition"
                   definition={metricDefinitions.precision}
+                  align="left"
+                />
+              </span>
+              <span className="guideline-table__head-cell guideline-table__head-cell--with-info">
+                User agreement
+                <MetricDefinitionTooltip
+                  id="objective-user-agreement-header-definition"
+                  definition={metricDefinitions.userAgreement}
                   align="left"
                 />
               </span>
@@ -1573,6 +1624,7 @@ function GuidelineMetricCells({ metrics }) {
     <>
       <MetricBadge value={metrics?.metAi} suffix="%" variant="info-subtle" label="# Met AI" />
       <MetricBadge value={metrics?.confidence} suffix="%" variant={badgeVariant(metricTone(metrics?.confidence))} label="Synapse confidence" />
+      <MetricBadge value={metrics?.precision} suffix="%" variant={badgeVariant(metricTone(metrics?.precision))} label="Precision" />
       <AgreementCell metrics={metrics} />
       <MetricBadge value={metrics?.recall} suffix="%" variant={badgeVariant(metricTone(metrics?.recall))} label="Recall" />
       <MetricBadge value={metrics?.providerSelectionRate} suffix="%" variant="info-subtle" label="Provider selected" />
@@ -1594,9 +1646,9 @@ function MetricBadge({ value, suffix = '', variant = 'neutral', label }) {
 }
 
 function AgreementCell({ metrics }) {
-  if (metrics?.agreementAgree == null) {
+  if (metrics?.userAgreement == null) {
     return (
-      <div className="agreement-cell" role="gridcell" aria-label="Precision user agreement: no data">
+      <div className="agreement-cell" role="gridcell" aria-label="User agreement: no data">
         <Badge>-</Badge>
         <span>No data</span>
       </div>
@@ -1604,9 +1656,9 @@ function AgreementCell({ metrics }) {
   }
 
   return (
-    <div className="agreement-cell" role="gridcell" aria-label={`Precision user agreement: ${formatPercent(metrics.agreementAgree)} agree, ${formatPercent(metrics.agreementDisagree)} disagree`}>
-      <Badge variant={badgeVariant(agreementTone(metrics.agreementAgree))}>{formatPercent(metrics.agreementAgree)} agree</Badge>
-      <span>{formatPercent(metrics.agreementDisagree)} disagree</span>
+    <div className="agreement-cell" role="gridcell" aria-label={`User agreement: ${formatPercent(metrics.userAgreement)} agree, ${formatPercent(metrics.userDisagreement)} disagree`}>
+      <Badge variant={badgeVariant(agreementTone(metrics.userAgreement))}>{formatPercent(metrics.userAgreement)} agree</Badge>
+      <span>{formatPercent(metrics.userDisagreement)} disagree</span>
     </div>
   );
 }
@@ -1798,7 +1850,8 @@ function normalizeRuleForSave(rule) {
     guidelineIds: rule.guidelineIds,
     eligibleIndicationIds: rule.eligibleIndicationIds,
     medicalNecessityBucket: rule.medicalNecessityBucket ?? [],
-    precisionThreshold: Number(rule.precisionThreshold ?? rule.confidenceThreshold),
+    precisionThreshold: Number(rule.precisionThreshold ?? 90),
+    userAgreementThreshold: Number(rule.userAgreementThreshold ?? 90),
     useConfidenceThreshold: Boolean(rule.useConfidenceThreshold),
     confidenceThreshold: Number(rule.confidenceThreshold),
     useSynapseUtilizationRateFilter: Boolean(rule.useSynapseUtilizationRateFilter),
@@ -1890,6 +1943,7 @@ function bucketItemFromPreviewNode(guideline, node) {
     logicType: node.logicType ?? null,
     logicText: node.logicText ?? null,
     precision: node.precision ?? null,
+    userAgreement: node.userAgreement ?? null,
     confidence: node.confidence ?? null,
     addedAt: new Date().toISOString()
   };
@@ -1909,8 +1963,10 @@ function mixedAllBucketItemFromPreviewNode(preview, guideline, node, children, s
       logicType: child.logicType ?? null,
       logicText: child.logicText ?? null,
       precision: child.precision ?? null,
+      userAgreement: child.userAgreement ?? null,
       confidence: child.confidence ?? null,
       precisionThreshold: Number(preview?.precisionThreshold ?? 0),
+      userAgreementThreshold: Number(preview?.userAgreementThreshold ?? 90),
       useConfidenceThreshold: Boolean(preview?.useConfidenceThreshold),
       confidenceThreshold: Number(preview?.confidenceThreshold ?? 0),
       addedAt: new Date().toISOString()
@@ -1970,7 +2026,10 @@ function isMixedAllComplete(children, selections = {}) {
 }
 
 function canUseSynapseException(node, preview) {
-  return node.precision != null && Number(node.precision) < Number(preview?.precisionThreshold ?? 0);
+  const belowPrecision = node.precision != null && Number(node.precision) < Number(preview?.precisionThreshold ?? 0);
+  const belowUserAgreement = node.userAgreement != null
+    && Number(node.userAgreement) < Number(preview?.userAgreementThreshold ?? 90);
+  return belowPrecision || belowUserAgreement;
 }
 
 function bucketKey(item) {
@@ -2030,18 +2089,28 @@ function bucketFilterStatus(item, preview, selectableKeySet, previewNodeMap) {
     return null;
   }
 
-  const precision = item.precision == null ? null : Number(item.precision);
+  const currentPreviewNode = previewNodeMap?.get(`${item.hsim}::${item.pathwayId}`);
+  const precisionValue = currentPreviewNode?.precision ?? item.precision;
+  const userAgreementValue = currentPreviewNode?.userAgreement ?? item.userAgreement;
+  const precision = precisionValue == null ? null : Number(precisionValue);
+  const userAgreement = userAgreementValue == null ? null : Number(userAgreementValue);
   const confidence = item.confidence == null ? null : Number(item.confidence);
   const precisionThreshold = Number(preview.precisionThreshold ?? 0);
+  const userAgreementThreshold = Number(preview.userAgreementThreshold ?? 90);
   const confidenceThreshold = Number(preview.confidenceThreshold ?? 0);
   const belowPrecision = precision == null || precision < precisionThreshold;
+  const belowUserAgreement = userAgreement == null || userAgreement < userAgreementThreshold;
   const belowConfidence = Boolean(preview.useConfidenceThreshold) && (confidence == null || confidence < confidenceThreshold);
 
-  if (belowPrecision || belowConfidence) {
-    return { label: 'Below current filter', variant: 'warning' };
+  if (belowPrecision || belowUserAgreement || belowConfidence) {
+    const missed = [
+      belowPrecision ? 'Precision' : null,
+      belowUserAgreement ? 'User agreement' : null,
+      belowConfidence ? 'confidence' : null
+    ].filter(Boolean);
+    return { label: `Below ${missed.join(' and ')} filter`, variant: 'warning' };
   }
 
-  const currentPreviewNode = previewNodeMap?.get(`${item.hsim}::${item.pathwayId}`);
   if (Boolean(preview.useSynapseUtilizationRateFilter) && currentPreviewNode && !currentPreviewNode.isUtilizationQualified) {
     return { label: 'Outside current utilization filter', variant: 'warning' };
   }
@@ -2072,17 +2141,26 @@ function currentChildPrecision(child, bucketItem, previewNodeMap) {
   return previewNodeMap.get(`${bucketItem.hsim}::${child.pathwayId}`)?.precision ?? child.precision;
 }
 
+function currentChildUserAgreement(child, bucketItem, previewNodeMap) {
+  return previewNodeMap.get(`${bucketItem.hsim}::${child.pathwayId}`)?.userAgreement ?? child.userAgreement;
+}
+
 function savedExceptionStatus(child, bucketItem, previewNodeMap) {
   if (child.evidenceSource !== evidenceSources.synapseException) {
     return null;
   }
 
   const currentPrecision = currentChildPrecision(child, bucketItem, previewNodeMap);
-  if (currentPrecision != null && Number(currentPrecision) >= Number(child.precisionThreshold ?? 0)) {
+  const currentUserAgreement = currentChildUserAgreement(child, bucketItem, previewNodeMap);
+  const belowPrecision = currentPrecision == null || Number(currentPrecision) < Number(child.precisionThreshold ?? 0);
+  const belowUserAgreement = currentUserAgreement == null
+    || Number(currentUserAgreement) < Number(child.userAgreementThreshold ?? 90);
+  if (!belowPrecision && !belowUserAgreement) {
     return { label: 'Previous exception: now meets threshold', variant: 'positive-subtle' };
   }
 
-  return { label: 'Saved exception: below threshold', variant: 'warning' };
+  const missed = [belowPrecision ? 'Precision' : null, belowUserAgreement ? 'User agreement' : null].filter(Boolean);
+  return { label: `Saved exception: below ${missed.join(' and ')}`, variant: 'warning' };
 }
 
 function formatDecision(decision) {

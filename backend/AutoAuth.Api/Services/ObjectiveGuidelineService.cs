@@ -10,6 +10,8 @@ namespace AutoAuth.Api.Services;
 public sealed class ObjectiveGuidelineService
 {
     private const decimal SampleConfidence = 97m;
+    private const decimal OneOrMoreSampleMetAiTargetRate = 70m;
+    private const decimal OneOrMoreSampleMetAiLeafLimit = 55m;
     private static readonly XNamespace SpreadsheetNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
     private static readonly XNamespace RelationshipNamespace = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private readonly string _guidelineDirectory;
@@ -47,6 +49,7 @@ public sealed class ObjectiveGuidelineService
 
     public ObjectiveGuidelinePreview PrecisionPreview(
         decimal precisionThreshold,
+        decimal userAgreementThreshold,
         bool useConfidenceThreshold,
         decimal confidenceThreshold,
         bool useSynapseUtilizationRateFilter,
@@ -66,18 +69,20 @@ public sealed class ObjectiveGuidelineService
             .Select(detail => BuildPreviewGroup(
                 detail,
                 precisionThreshold,
+                userAgreementThreshold,
                 useConfidenceThreshold,
                 confidenceThreshold,
                 useSynapseUtilizationRateFilter,
                 resolvedUtilizationReferenceSource,
                 resolvedSynapseUtilizationDelta))
-            .Where(group => group.PathwayCount > 0)
+            .Where(group => group.PathwayCount > 0 || group.SynapseExceptionCount > 0)
             .OrderBy(group => group.Title)
             .ThenBy(group => group.Code)
             .ToList();
 
         return new ObjectiveGuidelinePreview(
             PrecisionThreshold: precisionThreshold,
+            UserAgreementThreshold: userAgreementThreshold,
             UseConfidenceThreshold: useConfidenceThreshold,
             ConfidenceThreshold: confidenceThreshold,
             UseSynapseUtilizationRateFilter: useSynapseUtilizationRateFilter,
@@ -87,8 +92,10 @@ public sealed class ObjectiveGuidelineService
             GuidelineCount: groups.Count,
             PathwayCount: groups.Sum(group => group.PathwayCount),
             PrecisionQualifiedCount: groups.Sum(group => group.PrecisionQualifiedCount),
+            UserAgreementQualifiedCount: groups.Sum(group => group.UserAgreementQualifiedCount),
             ConfidenceQualifiedCount: groups.Sum(group => group.ConfidenceQualifiedCount),
             UtilizationQualifiedCount: groups.Sum(group => group.UtilizationQualifiedCount),
+            SynapseExceptionCount: groups.Sum(group => group.SynapseExceptionCount),
             Guidelines: groups);
     }
 
@@ -105,8 +112,8 @@ public sealed class ObjectiveGuidelineService
             .Select((detail, index) =>
             {
                 var indications = FlattenNodes(detail.Nodes)
-                    .Where(node => node.Items.Count == 0 && node.Metrics?.AgreementAgree is not null)
-                    .OrderByDescending(node => node.Metrics!.AgreementAgree)
+                    .Where(node => node.Items.Count == 0 && node.Metrics?.Precision is not null)
+                    .OrderByDescending(node => node.Metrics!.Precision)
                     .ThenBy(node => node.Text)
                     .GroupBy(node => node.Id, StringComparer.OrdinalIgnoreCase)
                     .Select(group => group.First())
@@ -116,9 +123,9 @@ public sealed class ObjectiveGuidelineService
                         IndicationName: node.Text,
                         Category: node.LogicText ?? "Objective AutoAuth criterion",
                         IsObjective: true,
-                        Precision: node.Metrics!.AgreementAgree!.Value,
+                        Precision: node.Metrics!.Precision!.Value,
                         Confidence: node.Metrics.Confidence ?? ProjectedConfidence(detail.Summary.Hsim, node.Id),
-                        PathwayMet: node.Metrics.AgreementAgree >= 84m,
+                        PathwayMet: node.Metrics.Precision >= 84m,
                         EvidenceSnippet: node.LogicText is null
                             ? "Guideline-derived demo criterion."
                             : $"Guideline logic: {node.LogicText}.",
@@ -201,6 +208,7 @@ public sealed class ObjectiveGuidelineService
             Path.GetFileNameWithoutExtension(path));
         var hsim = FirstNonEmpty(AttributeValue(guideline, "HSIM"), Path.GetFileNameWithoutExtension(path));
         var nodes = baseNodes.Select(node => AttachMetrics(node, hsim, performanceRows, metricMode)).ToList();
+        nodes = ApplyProjectedFoundRates(nodes, metricMode == ObjectiveMetricMode.Sample);
         var topLevelUsageMetrics = FirstTopLevelMetric(nodes);
         var performanceMetrics = FirstTopLevelPerformanceMetric(nodes) ?? (usesSampleMetrics
             ? AggregateSampleMetrics(nodes)
@@ -388,8 +396,9 @@ public sealed class ObjectiveGuidelineService
     {
         return metric.MetAi is not null
             || metric.Confidence is not null
-            || metric.AgreementAgree is not null
-            || metric.AgreementDisagree is not null
+            || metric.Precision is not null
+            || metric.UserAgreement is not null
+            || metric.UserDisagreement is not null
             || metric.Recall is not null
             || metric.TruePositive is not null
             || metric.FalsePositive is not null
@@ -414,6 +423,7 @@ public sealed class ObjectiveGuidelineService
     private static ObjectiveGuidelinePreviewGroup BuildPreviewGroup(
         ObjectiveGuidelineDetail detail,
         decimal precisionThreshold,
+        decimal userAgreementThreshold,
         bool useConfidenceThreshold,
         decimal confidenceThreshold,
         bool useSynapseUtilizationRateFilter,
@@ -424,6 +434,7 @@ public sealed class ObjectiveGuidelineService
             .Select(node => EvaluatePreviewNode(
                 node,
                 precisionThreshold,
+                userAgreementThreshold,
                 useConfidenceThreshold,
                 confidenceThreshold,
                 useSynapseUtilizationRateFilter,
@@ -442,14 +453,17 @@ public sealed class ObjectiveGuidelineService
             Title: detail.Summary.Title,
             PathwayCount: evaluations.Sum(evaluation => evaluation.PathwayCount),
             PrecisionQualifiedCount: evaluations.Sum(evaluation => evaluation.PrecisionQualifiedCount),
+            UserAgreementQualifiedCount: evaluations.Sum(evaluation => evaluation.UserAgreementQualifiedCount),
             ConfidenceQualifiedCount: evaluations.Sum(evaluation => evaluation.ConfidenceQualifiedCount),
             UtilizationQualifiedCount: evaluations.Sum(evaluation => evaluation.UtilizationQualifiedCount),
+            SynapseExceptionCount: evaluations.Sum(evaluation => evaluation.SynapseExceptionCount),
             Nodes: nodes);
     }
 
     private static PreviewEvaluation EvaluatePreviewNode(
         ObjectiveGuidelineNode node,
         decimal precisionThreshold,
+        decimal userAgreementThreshold,
         bool useConfidenceThreshold,
         decimal confidenceThreshold,
         bool useSynapseUtilizationRateFilter,
@@ -457,9 +471,11 @@ public sealed class ObjectiveGuidelineService
         decimal synapseUtilizationDelta,
         bool forceInclude = false)
     {
-        var precision = node.Metrics?.AgreementAgree;
+        var precision = node.Metrics?.Precision;
+        var userAgreement = node.Metrics?.UserAgreement;
         var confidence = node.Metrics?.Confidence;
         var precisionQualified = precision is not null && precision >= precisionThreshold;
+        var userAgreementQualified = userAgreement is not null && userAgreement >= userAgreementThreshold;
         var confidenceQualified = !useConfidenceThreshold || (confidence is not null && confidence >= confidenceThreshold);
         var utilizationComparison = EvaluateUtilizationComparison(
             node.Metrics,
@@ -467,16 +483,21 @@ public sealed class ObjectiveGuidelineService
             utilizationReferenceSource,
             synapseUtilizationDelta);
         var isExample = IsExampleLogic(node);
+        var synapseExceptionAvailable = node.Items.Count == 0
+            && !isExample
+            && ((precision is not null && precision < precisionThreshold)
+                || (userAgreement is not null && userAgreement < userAgreementThreshold));
 
         if (node.Items.Count == 0)
         {
-            var triggerable = !isExample && precisionQualified && confidenceQualified && utilizationComparison.IsQualified;
-            var included = forceInclude || triggerable || precisionQualified;
+            var triggerable = !isExample && precisionQualified && userAgreementQualified && confidenceQualified && utilizationComparison.IsQualified;
+            var included = forceInclude || triggerable || precisionQualified || userAgreementQualified || synapseExceptionAvailable;
             return new PreviewEvaluation(
                 Node: included
                     ? ToPreviewNode(
                         node,
                         precisionQualified,
+                        userAgreementQualified,
                         confidenceQualified,
                         utilizationComparison,
                         isExample,
@@ -487,21 +508,26 @@ public sealed class ObjectiveGuidelineService
                 GatePassed: triggerable,
                 PathwayCount: triggerable ? 1 : 0,
                 PrecisionQualifiedCount: precisionQualified ? 1 : 0,
-                ConfidenceQualifiedCount: precisionQualified && confidenceQualified ? 1 : 0,
-                UtilizationQualifiedCount: precisionQualified && confidenceQualified && utilizationComparison.IsQualified ? 1 : 0);
+                UserAgreementQualifiedCount: userAgreementQualified ? 1 : 0,
+                ConfidenceQualifiedCount: precisionQualified && userAgreementQualified && confidenceQualified ? 1 : 0,
+                UtilizationQualifiedCount: precisionQualified && userAgreementQualified && confidenceQualified && utilizationComparison.IsQualified ? 1 : 0,
+                SynapseExceptionCount: synapseExceptionAvailable ? 1 : 0);
         }
 
         var childEvaluations = node.Items
             .Select(child => EvaluatePreviewNode(
                 child,
                 precisionThreshold,
+                userAgreementThreshold,
                 useConfidenceThreshold,
                 confidenceThreshold,
                 useSynapseUtilizationRateFilter,
                 utilizationReferenceSource,
                 synapseUtilizationDelta))
             .ToList();
-        var anyChildRelevant = childEvaluations.Any(evaluation => evaluation.Node is not null || evaluation.GatePassed);
+        var anyChildRelevant = childEvaluations.Any(evaluation => evaluation.Node is not null
+            || evaluation.GatePassed
+            || evaluation.SynapseExceptionCount > 0);
 
         if (IsAllLogic(node) && anyChildRelevant)
         {
@@ -509,6 +535,7 @@ public sealed class ObjectiveGuidelineService
                 .Select(child => EvaluatePreviewNode(
                     child,
                     precisionThreshold,
+                    userAgreementThreshold,
                     useConfidenceThreshold,
                     confidenceThreshold,
                     useSynapseUtilizationRateFilter,
@@ -529,6 +556,7 @@ public sealed class ObjectiveGuidelineService
             .Cast<ObjectiveGuidelinePreviewNode>()
             .ToList();
         var nodePrecisionQualified = precisionQualified || childEvaluations.Any(evaluation => evaluation.PrecisionQualifiedCount > 0);
+        var nodeUserAgreementQualified = userAgreementQualified || childEvaluations.Any(evaluation => evaluation.UserAgreementQualifiedCount > 0);
         var nodeConfidenceQualified = !useConfidenceThreshold || childEvaluations.Any(evaluation => evaluation.ConfidenceQualifiedCount > 0);
         var nodeUtilizationQualified = !useSynapseUtilizationRateFilter
             || (IsAllLogic(node)
@@ -553,12 +581,13 @@ public sealed class ObjectiveGuidelineService
             gatePassed = pathwayCount > 0;
         }
 
-        var includeNode = forceInclude || childNodes.Count > 0 || gatePassed || precisionQualified;
+        var includeNode = forceInclude || childNodes.Count > 0 || gatePassed || precisionQualified || userAgreementQualified || synapseExceptionAvailable;
         return new PreviewEvaluation(
             Node: includeNode
                 ? ToPreviewNode(
                     node,
                     nodePrecisionQualified,
+                    nodeUserAgreementQualified,
                     nodeConfidenceQualified,
                     utilizationComparison with { IsQualified = nodeUtilizationQualified },
                     isExample,
@@ -569,13 +598,16 @@ public sealed class ObjectiveGuidelineService
             GatePassed: gatePassed,
             PathwayCount: pathwayCount,
             PrecisionQualifiedCount: (precisionQualified ? 1 : 0) + childEvaluations.Sum(evaluation => evaluation.PrecisionQualifiedCount),
-            ConfidenceQualifiedCount: (precisionQualified && confidenceQualified ? 1 : 0) + childEvaluations.Sum(evaluation => evaluation.ConfidenceQualifiedCount),
-            UtilizationQualifiedCount: (precisionQualified && confidenceQualified && utilizationComparison.IsQualified ? 1 : 0) + childEvaluations.Sum(evaluation => evaluation.UtilizationQualifiedCount));
+            UserAgreementQualifiedCount: (userAgreementQualified ? 1 : 0) + childEvaluations.Sum(evaluation => evaluation.UserAgreementQualifiedCount),
+            ConfidenceQualifiedCount: (precisionQualified && userAgreementQualified && confidenceQualified ? 1 : 0) + childEvaluations.Sum(evaluation => evaluation.ConfidenceQualifiedCount),
+            UtilizationQualifiedCount: (precisionQualified && userAgreementQualified && confidenceQualified && utilizationComparison.IsQualified ? 1 : 0) + childEvaluations.Sum(evaluation => evaluation.UtilizationQualifiedCount),
+            SynapseExceptionCount: childEvaluations.Sum(evaluation => evaluation.SynapseExceptionCount));
     }
 
     private static ObjectiveGuidelinePreviewNode ToPreviewNode(
         ObjectiveGuidelineNode node,
         bool precisionQualified,
+        bool userAgreementQualified,
         bool confidenceQualified,
         UtilizationComparison utilizationComparison,
         bool isExample,
@@ -589,7 +621,8 @@ public sealed class ObjectiveGuidelineService
             Text: node.Text,
             LogicType: node.LogicType,
             LogicText: node.LogicText,
-            Precision: node.Metrics?.AgreementAgree,
+            Precision: node.Metrics?.Precision,
+            UserAgreement: node.Metrics?.UserAgreement,
             Confidence: node.Metrics?.Confidence,
             MetAi: utilizationComparison.MetAi,
             UtilizationReferenceRate: utilizationComparison.ReferenceRate,
@@ -597,6 +630,7 @@ public sealed class ObjectiveGuidelineService
             IsExample: isExample,
             IsTriggerable: triggerable,
             IsPrecisionQualified: precisionQualified,
+            IsUserAgreementQualified: userAgreementQualified,
             IsConfidenceQualified: confidenceQualified,
             IsUtilizationQualified: utilizationComparison.IsQualified,
             PathwayCount: pathwayCount,
@@ -638,15 +672,17 @@ public sealed class ObjectiveGuidelineService
         var trueNegative = materialized.Sum(row => row.TrueNegative);
         var falseNegative = materialized.Sum(row => row.FalseNegative);
         var totalCases = materialized.Sum(row => row.TotalCases);
-        var precisionDenominator = truePositive + falsePositive;
-        var recallDenominator = truePositive + falseNegative;
+        var precision = WeightedPercent(materialized, row => row.Precision, row => row.TruePositive + row.FalsePositive);
+        var userAgreement = WeightedPercent(materialized, row => row.UserAgreement, row => row.TotalCases);
+        var recall = WeightedPercent(materialized, row => row.Recall, row => row.TruePositive + row.FalseNegative);
 
         return new ObjectiveGuidelineMetricSet(
             MetAi: Percent(truePositive + falsePositive, totalCases),
             Confidence: SampleConfidence,
-            AgreementAgree: Percent(truePositive, precisionDenominator),
-            AgreementDisagree: 100m - (Percent(truePositive, precisionDenominator) ?? 0m),
-            Recall: Percent(truePositive, recallDenominator),
+            Precision: precision,
+            UserAgreement: userAgreement,
+            UserDisagreement: userAgreement is null ? null : Math.Round(100m - userAgreement.Value, 1),
+            Recall: recall,
             TruePositive: truePositive,
             FalsePositive: falsePositive,
             TrueNegative: trueNegative,
@@ -667,13 +703,15 @@ public sealed class ObjectiveGuidelineService
             return null;
         }
 
-        var precision = metrics.Average(metric => metric.AgreementAgree ?? 0m);
+        var precision = metrics.Average(metric => metric.Precision ?? 0m);
+        var userAgreement = metrics.Average(metric => metric.UserAgreement ?? 0m);
 
         return new ObjectiveGuidelineMetricSet(
             MetAi: Math.Round(metrics.Average(metric => metric.MetAi ?? 0m), 1),
             Confidence: Math.Round(metrics.Average(metric => metric.Confidence ?? SampleConfidence), 1),
-            AgreementAgree: Math.Round(precision, 1),
-            AgreementDisagree: Math.Round(100m - precision, 1),
+            Precision: Math.Round(precision, 1),
+            UserAgreement: Math.Round(userAgreement, 1),
+            UserDisagreement: Math.Round(100m - userAgreement, 1),
             Recall: Math.Round(metrics.Average(metric => metric.Recall ?? 0m), 1),
             TruePositive: null,
             FalsePositive: null,
@@ -689,11 +727,13 @@ public sealed class ObjectiveGuidelineService
 
     private static ObjectiveGuidelineMetricSet MetricFromPerformanceRow(PerformanceRow row)
     {
+        var userAgreement = RoundPercent(row.UserAgreement);
         return new ObjectiveGuidelineMetricSet(
             MetAi: Percent(row.TruePositive + row.FalsePositive, row.TotalCases),
             Confidence: SampleConfidence,
-            AgreementAgree: RoundPercent(row.Precision),
-            AgreementDisagree: Math.Round(100m - RoundPercent(row.Precision), 1),
+            Precision: RoundPercent(row.Precision),
+            UserAgreement: userAgreement,
+            UserDisagreement: userAgreement is null ? null : Math.Round(100m - userAgreement.Value, 1),
             Recall: RoundPercent(row.Recall),
             TruePositive: row.TruePositive,
             FalsePositive: row.FalsePositive,
@@ -718,12 +758,19 @@ public sealed class ObjectiveGuidelineService
             < 58 => 90m + Math.Round(tenths % 50 / 10m, 1),
             _ => 95m + Math.Round(tenths % 43 / 10m, 1)
         };
+        var agreementSeed = StableSeed($"{hsim}:{id}:user-agreement");
+        var userAgreement = 80m + agreementSeed % 200 / 10m;
+        if (userAgreement == precision)
+        {
+            userAgreement = userAgreement >= 99.9m ? userAgreement - 0.1m : userAgreement + 0.1m;
+        }
 
         return new ObjectiveGuidelineMetricSet(
             MetAi: 18m + seed % 62,
             Confidence: ProjectedConfidence(hsim, id),
-            AgreementAgree: precision,
-            AgreementDisagree: 100m - precision,
+            Precision: precision,
+            UserAgreement: userAgreement,
+            UserDisagreement: 100m - userAgreement,
             Recall: 78m + seed % 20,
             TruePositive: null,
             FalsePositive: null,
@@ -753,13 +800,318 @@ public sealed class ObjectiveGuidelineService
         };
     }
 
+    private static List<ObjectiveGuidelineNode> ApplyProjectedFoundRates(
+        IReadOnlyList<ObjectiveGuidelineNode> nodes,
+        bool includeSampleSynapseRates)
+    {
+        var projectedNodes = nodes.Select(ProjectedFoundNode.Create).ToList();
+        var rateKinds = includeSampleSynapseRates
+            ? Enum.GetValues<FoundRateKind>()
+            : Enum.GetValues<FoundRateKind>().Where(kind => kind != FoundRateKind.MetAi).ToArray();
+
+        foreach (var rateKind in rateKinds)
+        {
+            foreach (var node in projectedNodes)
+            {
+                CalibrateProjectedGroup(node, rateKind, 1m);
+            }
+        }
+
+        if (includeSampleSynapseRates)
+        {
+            foreach (var node in projectedNodes.Where(node => IsOneOrMoreLogic(node.Source)))
+            {
+                CalibrateOneOrMoreSampleMetAi(node);
+            }
+        }
+
+        return projectedNodes
+            .Select(node => MaterializeProjectedRates(node, includeSampleSynapseRates, FoundRateFactors.Initial))
+            .ToList();
+    }
+
+    private static void CalibrateProjectedGroup(
+        ProjectedFoundNode node,
+        FoundRateKind rateKind,
+        decimal inheritedScale)
+    {
+        var scaleForChildren = inheritedScale * node.ScaleFor(rateKind);
+        foreach (var child in node.Children)
+        {
+            CalibrateProjectedGroup(child, rateKind, scaleForChildren);
+        }
+
+        if (!IsProjectedAggregateGroup(node) || node.EligibleChildren.Count == 0)
+        {
+            return;
+        }
+
+        var previousRate = GetFoundRate(node.Source.Metrics, rateKind);
+        var projectedRate = CalculateProjectedRate(node, rateKind, inheritedScale);
+        if (previousRate is null || projectedRate is null || projectedRate <= previousRate)
+        {
+            return;
+        }
+
+        var targetRate = previousRate.Value * 0.8m;
+        var low = 0m;
+        var high = 1m;
+        for (var iteration = 0; iteration < 48; iteration++)
+        {
+            var candidate = (low + high) / 2m;
+            var candidateRate = CalculateProjectedRate(
+                node,
+                rateKind,
+                inheritedScale,
+                node.ScaleFor(rateKind) * candidate);
+
+            if (candidateRate is not null && candidateRate <= targetRate)
+            {
+                low = candidate;
+            }
+            else
+            {
+                high = candidate;
+            }
+        }
+
+        node.SetScaleFor(rateKind, node.ScaleFor(rateKind) * low);
+    }
+
+    private static void CalibrateOneOrMoreSampleMetAi(ProjectedFoundNode node)
+    {
+        if (!IsProjectedAggregateGroup(node) || node.EligibleChildren.Count == 0)
+        {
+            return;
+        }
+
+        var low = 0m;
+        var high = 1m;
+        while (high < 1024m && IndividualMetAiLeavesWithinLimit(node, high))
+        {
+            low = high;
+            high *= 2m;
+        }
+
+        if (IndividualMetAiLeavesWithinLimit(node, high))
+        {
+            low = high;
+        }
+        else
+        {
+            for (var iteration = 0; iteration < 48; iteration++)
+            {
+                var candidate = (low + high) / 2m;
+                if (IndividualMetAiLeavesWithinLimit(node, candidate))
+                {
+                    low = candidate;
+                }
+                else
+                {
+                    high = candidate;
+                }
+            }
+        }
+
+        var maximumRate = CalculateProjectedRate(node, FoundRateKind.MetAi, low);
+        if (maximumRate is null)
+        {
+            return;
+        }
+
+        var targetRate = Math.Min(OneOrMoreSampleMetAiTargetRate, maximumRate.Value);
+        var minScale = 0m;
+        var maxScale = low;
+        for (var iteration = 0; iteration < 48; iteration++)
+        {
+            var candidate = (minScale + maxScale) / 2m;
+            var candidateRate = CalculateProjectedRate(node, FoundRateKind.MetAi, candidate);
+            if (candidateRate is not null && candidateRate >= targetRate)
+            {
+                maxScale = candidate;
+            }
+            else
+            {
+                minScale = candidate;
+            }
+        }
+
+        node.SetScaleFor(FoundRateKind.MetAi, node.ScaleFor(FoundRateKind.MetAi) * maxScale);
+    }
+
+    private static bool IndividualMetAiLeavesWithinLimit(ProjectedFoundNode node, decimal inheritedScale)
+    {
+        var scaleForChildren = inheritedScale * node.ScaleFor(FoundRateKind.MetAi);
+        foreach (var child in node.EligibleChildren)
+        {
+            if (child.Children.Count > 0)
+            {
+                if (!IndividualMetAiLeavesWithinLimit(child, scaleForChildren))
+                {
+                    return false;
+                }
+
+                continue;
+            }
+
+            var rate = ScaleProjectedRate(
+                GetFoundRate(child.Source.Metrics, FoundRateKind.MetAi),
+                0.8m * scaleForChildren);
+            if (rate > OneOrMoreSampleMetAiLeafLimit)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static decimal? CalculateProjectedRate(
+        ProjectedFoundNode node,
+        FoundRateKind rateKind,
+        decimal inheritedScale,
+        decimal? localScaleOverride = null)
+    {
+        var localScale = localScaleOverride ?? node.ScaleFor(rateKind);
+        var scaleForChildren = inheritedScale * localScale;
+        if (IsProjectedAggregateGroup(node) && node.EligibleChildren.Count > 0)
+        {
+            var childRates = node.EligibleChildren
+                .Select(child => CalculateProjectedRate(child, rateKind, scaleForChildren))
+                .ToList();
+            return CombineFoundRates(childRates, node.AggregationKind);
+        }
+
+        var sourceRate = GetFoundRate(node.Source.Metrics, rateKind);
+        return ScaleProjectedRate(sourceRate, 0.8m * inheritedScale);
+    }
+
+    private static ObjectiveGuidelineNode MaterializeProjectedRates(
+        ProjectedFoundNode node,
+        bool includeSampleSynapseRates,
+        FoundRateFactors inheritedFactors)
+    {
+        var factorsForChildren = inheritedFactors.Multiply(node.ScaleFactors);
+        var items = node.Children
+            .Select(child => MaterializeProjectedRates(child, includeSampleSynapseRates, factorsForChildren))
+            .ToList();
+        var metrics = node.Source.Metrics;
+
+        if (metrics is not null)
+        {
+            foreach (var rateKind in Enum.GetValues<FoundRateKind>())
+            {
+                if (rateKind == FoundRateKind.MetAi && !includeSampleSynapseRates)
+                {
+                    continue;
+                }
+
+                var projectedRate = IsProjectedAggregateGroup(node) && node.EligibleChildren.Count > 0
+                    ? CombineFoundRates(
+                        items
+                            .Where((_, index) => !IsExampleLogic(node.Children[index].Source))
+                            .Select(child => GetFoundRate(child.Metrics, rateKind))
+                            .ToList(),
+                        node.AggregationKind)
+                    : ScaleProjectedRate(
+                        GetFoundRate(node.Source.Metrics, rateKind),
+                        0.8m * inheritedFactors.For(rateKind));
+                metrics = SetFoundRate(metrics, rateKind, projectedRate);
+            }
+
+            if (metrics.ProviderSelectionRate is not null
+                && metrics.PayerSelectionRate is not null
+                && metrics.ProviderAndPayerSelectionRate is not null)
+            {
+                var maxOverlap = Math.Min(metrics.ProviderSelectionRate.Value, metrics.PayerSelectionRate.Value);
+                metrics = metrics with
+                {
+                    ProviderAndPayerSelectionRate = Math.Min(metrics.ProviderAndPayerSelectionRate.Value, maxOverlap)
+                };
+            }
+        }
+
+        return node.Source with { Metrics = metrics, Items = items };
+    }
+
+    private static decimal? CombineFoundRates(IReadOnlyList<decimal?> rates, FoundRateAggregation aggregation)
+    {
+        if (rates.Count == 0 || rates.Any(rate => rate is null))
+        {
+            return null;
+        }
+
+        var product = 1m;
+        foreach (var rate in rates)
+        {
+            var fraction = rate!.Value / 100m;
+            product *= aggregation == FoundRateAggregation.All ? fraction : 1m - fraction;
+        }
+
+        var combined = aggregation == FoundRateAggregation.All ? product : 1m - product;
+        return Math.Round(ClampPercent(combined * 100m, 0m, 100m), 1, MidpointRounding.AwayFromZero);
+    }
+
+    private static decimal? ScaleProjectedRate(decimal? rate, decimal factor)
+    {
+        return rate is null
+            ? null
+            : Math.Round(ClampPercent(rate.Value * factor, 0m, 100m), 1, MidpointRounding.AwayFromZero);
+    }
+
+    private static decimal? GetFoundRate(ObjectiveGuidelineMetricSet? metrics, FoundRateKind rateKind)
+    {
+        if (metrics is null)
+        {
+            return null;
+        }
+
+        return rateKind switch
+        {
+            FoundRateKind.MetAi => metrics.MetAi,
+            FoundRateKind.Provider => metrics.ProviderSelectionRate,
+            FoundRateKind.Payer => metrics.PayerSelectionRate,
+            FoundRateKind.ProviderAndPayer => metrics.ProviderAndPayerSelectionRate,
+            _ => null
+        };
+    }
+
+    private static ObjectiveGuidelineMetricSet SetFoundRate(
+        ObjectiveGuidelineMetricSet metrics,
+        FoundRateKind rateKind,
+        decimal? value)
+    {
+        return rateKind switch
+        {
+            FoundRateKind.MetAi => metrics with { MetAi = value },
+            FoundRateKind.Provider => metrics with { ProviderSelectionRate = value },
+            FoundRateKind.Payer => metrics with { PayerSelectionRate = value },
+            FoundRateKind.ProviderAndPayer => metrics with { ProviderAndPayerSelectionRate = value },
+            _ => metrics
+        };
+    }
+
+    private static bool IsProjectedAggregateGroup(ProjectedFoundNode node)
+    {
+        return node.Children.Count > 0
+            && (IsAllLogic(node.Source)
+                || IsOneOrMoreLogic(node.Source)
+                || IsAnyLogic(node.Source));
+    }
+
+    private static FoundRateAggregation AggregationFor(ObjectiveGuidelineNode node)
+    {
+        return IsAllLogic(node) ? FoundRateAggregation.All : FoundRateAggregation.Any;
+    }
+
     private static ObjectiveGuidelineMetricSet EmptyMetric()
     {
         return new ObjectiveGuidelineMetricSet(
             MetAi: null,
             Confidence: null,
-            AgreementAgree: null,
-            AgreementDisagree: null,
+            Precision: null,
+            UserAgreement: null,
+            UserDisagreement: null,
             Recall: null,
             TruePositive: null,
             FalsePositive: null,
@@ -860,8 +1212,9 @@ public sealed class ObjectiveGuidelineService
 
         performanceRow = new PerformanceRow(
             Uid: uid,
-            Precision: ParseDecimal(Cell(row, header, "Precision (PPV)")),
-            Recall: ParseDecimal(Cell(row, header, "Recall (Sensitivity)")),
+            Precision: ParseNullableDecimal(Cell(row, header, "Precision (PPV)")),
+            UserAgreement: ParseNullableDecimal(Cell(row, header, "Accuracy")),
+            Recall: ParseNullableDecimal(Cell(row, header, "Recall (Sensitivity)")),
             TruePositive: ParseInt(Cell(row, header, "True_positive")),
             FalsePositive: ParseInt(Cell(row, header, "False_positive")),
             TrueNegative: ParseInt(Cell(row, header, "True_negative")),
@@ -978,14 +1331,29 @@ public sealed class ObjectiveGuidelineService
         return Math.Round(numerator / (decimal)denominator * 100m, 1);
     }
 
-    private static decimal RoundPercent(decimal ratio)
+    private static decimal? RoundPercent(decimal? ratio)
     {
-        return Math.Round(ratio * 100m, 1);
+        return ratio is null ? null : Math.Round(ratio.Value * 100m, 1);
     }
 
-    private static decimal ParseDecimal(string value)
+    private static decimal? ParseNullableDecimal(string value)
     {
-        return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ? parsed : 0m;
+        return decimal.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
+    }
+
+    private static decimal? WeightedPercent(
+        IEnumerable<PerformanceRow> rows,
+        Func<PerformanceRow, decimal?> metricSelector,
+        Func<PerformanceRow, int> weightSelector)
+    {
+        var weightedRows = rows
+            .Select(row => (Metric: metricSelector(row), Weight: weightSelector(row)))
+            .Where(row => row.Metric is not null && row.Weight > 0)
+            .ToList();
+        var totalWeight = weightedRows.Sum(row => row.Weight);
+        return totalWeight == 0
+            ? null
+            : Math.Round(weightedRows.Sum(row => row.Metric!.Value * row.Weight) / totalWeight * 100m, 1);
     }
 
     private static int ParseInt(string value)
@@ -1135,6 +1503,12 @@ public sealed class ObjectiveGuidelineService
             || (node.LogicText?.Contains("ALL", StringComparison.OrdinalIgnoreCase) ?? false);
     }
 
+    private static bool IsAnyLogic(ObjectiveGuidelineNode node)
+    {
+        return node.LogicType?.Equals("D", StringComparison.OrdinalIgnoreCase) == true
+            || (node.LogicText?.Contains("ANY", StringComparison.OrdinalIgnoreCase) ?? false);
+    }
+
     private static bool IsExampleLogic(ObjectiveGuidelineNode node)
     {
         return node.LogicType?.Equals("E", StringComparison.OrdinalIgnoreCase) == true
@@ -1164,13 +1538,86 @@ public sealed class ObjectiveGuidelineService
         Real
     }
 
+    private enum FoundRateKind
+    {
+        MetAi,
+        Provider,
+        Payer,
+        ProviderAndPayer
+    }
+
+    private enum FoundRateAggregation
+    {
+        Any,
+        All
+    }
+
+    private sealed class ProjectedFoundNode(ObjectiveGuidelineNode source, List<ProjectedFoundNode> children)
+    {
+        private readonly Dictionary<FoundRateKind, decimal> _scaleFactors = Enum
+            .GetValues<FoundRateKind>()
+            .ToDictionary(rateKind => rateKind, _ => 1m);
+
+        public ObjectiveGuidelineNode Source { get; } = source;
+        public List<ProjectedFoundNode> Children { get; } = children;
+        public List<ProjectedFoundNode> EligibleChildren => Children
+            .Where(child => !IsExampleLogic(child.Source))
+            .ToList();
+        public FoundRateAggregation AggregationKind => AggregationFor(Source);
+        public Dictionary<FoundRateKind, decimal> ScaleFactors => _scaleFactors;
+
+        public decimal ScaleFor(FoundRateKind rateKind) => _scaleFactors[rateKind];
+
+        public void SetScaleFor(FoundRateKind rateKind, decimal scaleFactor)
+        {
+            _scaleFactors[rateKind] = scaleFactor;
+        }
+
+        public static ProjectedFoundNode Create(ObjectiveGuidelineNode source)
+        {
+            return new ProjectedFoundNode(source, source.Items.Select(Create).ToList());
+        }
+    }
+
+    private readonly record struct FoundRateFactors(
+        decimal MetAi,
+        decimal Provider,
+        decimal Payer,
+        decimal ProviderAndPayer)
+    {
+        public static FoundRateFactors Initial => new(1m, 1m, 1m, 1m);
+
+        public decimal For(FoundRateKind rateKind)
+        {
+            return rateKind switch
+            {
+                FoundRateKind.MetAi => MetAi,
+                FoundRateKind.Provider => Provider,
+                FoundRateKind.Payer => Payer,
+                FoundRateKind.ProviderAndPayer => ProviderAndPayer,
+                _ => 1m
+            };
+        }
+
+        public FoundRateFactors Multiply(IReadOnlyDictionary<FoundRateKind, decimal> factors)
+        {
+            return new FoundRateFactors(
+                MetAi * factors[FoundRateKind.MetAi],
+                Provider * factors[FoundRateKind.Provider],
+                Payer * factors[FoundRateKind.Payer],
+                ProviderAndPayer * factors[FoundRateKind.ProviderAndPayer]);
+        }
+    }
+
     private sealed record PreviewEvaluation(
         ObjectiveGuidelinePreviewNode? Node,
         bool GatePassed,
         int PathwayCount,
         int PrecisionQualifiedCount,
+        int UserAgreementQualifiedCount,
         int ConfidenceQualifiedCount,
-        int UtilizationQualifiedCount);
+        int UtilizationQualifiedCount,
+        int SynapseExceptionCount);
 
     private sealed record UtilizationComparison(
         decimal? MetAi,
@@ -1180,8 +1627,9 @@ public sealed class ObjectiveGuidelineService
 
     private sealed record PerformanceRow(
         string Uid,
-        decimal Precision,
-        decimal Recall,
+        decimal? Precision,
+        decimal? UserAgreement,
+        decimal? Recall,
         int TruePositive,
         int FalsePositive,
         int TrueNegative,

@@ -10,7 +10,7 @@ The app header displays **AutoAuth Rules Engine Prototype** with an **MCG Path**
 
 The main navigation has four top-level tabs:
 
-1. **Rule configuration** - configure local AutoAuth rule definitions.
+1. **Medical Necessity Bucket Configuration** - configure local AutoAuth rule definitions.
 2. **Simulator** - select a demo authorization request and run an evaluation.
 3. **Objective indications** - inspect AutoAuth indication criteria parsed from guideline XML files and paired with performance metrics.
 4. **Audit trail** - review evaluations run during the current local session.
@@ -52,7 +52,7 @@ Status states:
 - Success: operation completed.
 - Error: local API returned or surfaced a failure.
 
-## Tab 1: Rule Configuration
+## Tab 1: Medical Necessity Bucket Configuration
 
 ### Purpose
 
@@ -86,12 +86,15 @@ Each rule card displays:
 - Action select.
 - Priority number input.
 - Precision threshold slider.
+- User agreement threshold slider, defaulting to 90% for existing rules.
 - Optional **Apply Synapse confidence filter** checkbox.
 - Conditional Synapse confidence threshold slider when the confidence filter is enabled.
 - Optional **Apply Synapse versus existing utilization rate** checkbox.
 - Conditional radio group and signed slider when the utilization filter is enabled.
 - Matching pathway preview summary.
 - Conditional **Minimum pathways** input for pathway-threshold rules.
+
+The Precision and User agreement sliders are peers of the Synapse confidence filter in the same threshold row.
 - Member segment chips.
 - Service line chips.
 - Last-updated attribution.
@@ -118,7 +121,7 @@ Each rule card shows a compact preview summary below the threshold controls:
 - Count of pathways already in the rule's Medical Necessity Bucket.
 - **View pathways** button.
 
-Clicking **View pathways** opens a MUCL-style drawer. The drawer groups rows by guideline using `GCode - title`, while HSIM remains the backend identifier. The drawer shows nested indication criteria, precision / user agreement, Synapse confidence, and list logic such as **1 or more of the following**, **ALL of the following**, and **examples include**. When the utilization filter is active, eligible leaf rows also show `# Met (AI)`, the selected reviewer rate, and their signed difference; rows that fail it are labeled **Utilization mismatch**.
+Clicking **View pathways** opens a MUCL-style drawer. The drawer groups rows by guideline using `GCode - title`, while HSIM remains the backend identifier. The drawer shows nested indication criteria, separate precision and user agreement values, Synapse confidence, and list logic such as **1 or more of the following**, **ALL of the following**, and **examples include**. A normal candidate must meet both precision and user agreement thresholds. When the utilization filter is active, eligible leaf rows also show `# Met (AI)`, the selected reviewer rate, and their signed difference; rows that fail it are labeled **Utilization mismatch**.
 
 The drawer is the staging surface for the rule:
 
@@ -144,7 +147,7 @@ Mixed-evidence `ALL` controls:
 
 - Each required child offers `Synapse`, `Synapse exception`, and `Provider attestation` choices when applicable.
 - `Synapse` is available when the Synapse-produced result clears the active staging filters.
-- `Synapse exception` is available when a Synapse-produced result exists but precision is below the active precision filter.
+- `Synapse exception` is available when a Synapse-produced result exists but precision, user agreement, or both are below their active thresholds. The saved child evidence records both metric values and both threshold values.
 - `Provider attestation` is available for any required child.
 - The bucket side panel stores the whole `ALL` parent and displays the saved child evidence choices underneath it.
 
@@ -215,7 +218,7 @@ Each row shows:
 - Evidence name.
 - Evidence type, category, and source document.
 - Provider attestation badge.
-- Precision / user agreement progress track and percent when a Synapse-produced result exists.
+- Precision progress track and percent when a Synapse-produced result exists.
 - Synapse confidence progress track and percent when a Synapse-produced result exists.
 - Provider-attestation-only rows with `N/A` precision/confidence.
 - Pathway met / not-met badge.
@@ -285,7 +288,7 @@ The hero section shows:
 
 - Eyebrow: **Guideline indications**.
 - Guideline display title and code.
-- Helper text explaining that criteria are parsed from guideline XML, projected sample metrics are used by default, real spreadsheet precision can be shown from demo settings, and provider/payer usage is projected.
+- Helper text explaining that criteria are parsed from guideline XML, projected sample metrics are used by default, real spreadsheet precision and accuracy can be shown from demo settings, and provider/payer usage is projected.
 - Product code badge.
 - Version badge.
 - Optional GLOS badge.
@@ -301,13 +304,16 @@ The metric grid shows:
 
 - `# Met (AI)`.
 - `Synapse confidence`.
-- `Precision / user agreement`.
+- `Precision`.
+- `User agreement`.
 - `Recall`.
 - `Provider selected`.
 - `Payer selected`.
 - `Provider + payer`.
 
-Precision and recall cards include small information buttons with tooltip definitions.
+At desktop widths, all eight cards appear on one row. At narrow widths, the grid may wrap to preserve readability.
+
+Precision, user agreement, and recall cards include small information buttons with metric-specific tooltip definitions.
 
 Provider/payer usage cards include small information buttons with tooltip definitions. Their helper text indicates that they are projected selection rates.
 
@@ -325,16 +331,17 @@ Information buttons are compact `i` buttons. They should:
 - Use `aria-label` and `aria-describedby`.
 - Display the definition in a tooltip rather than a modal or pop-up dialog.
 
-Precision definition appears on precision labels only. Recall definition appears on recall labels only.
+Precision, user agreement, and recall definitions appear only beside their matching metric labels.
 
 ### Guideline Indication Tree
 
-The indication tree is displayed in a dense, horizontally scrollable table with columns:
+The indication tree is displayed in a dense table that fits the available desktop and tablet width, with flexible columns and compact metric badges. Narrow mobile screens may scroll horizontally to preserve readable column values. The table has columns:
 
 - Indication.
 - `# Met (AI)`.
 - `Synapse Confidence`.
-- `Precision / User Agreement`.
+- `Precision`.
+- `User Agreement`.
 - `Recall`.
 - `Provider selected`.
 - `Payer selected`.
@@ -358,8 +365,8 @@ Metric cells show badges or no-data states:
 
 - Numeric values use percent formatting with up to one decimal.
 - Missing metrics display `-`.
-- Missing agreement metrics also show **No data**.
-- Precision / user agreement shows agree and disagree values.
+- Missing user agreement metrics also show **No data**.
+- User agreement shows agree and disagree values; precision is shown separately as a percentage.
 - Provider/payer usage metrics show projected selection-rate badges.
 - Provider/payer usage metrics use neutral or informational badge styling, not positive/warning/negative quality styling.
 

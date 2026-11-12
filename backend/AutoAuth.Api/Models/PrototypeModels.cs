@@ -85,7 +85,9 @@ public sealed record MedicalNecessityChildEvidence(
     decimal PrecisionThreshold,
     bool UseConfidenceThreshold,
     decimal ConfidenceThreshold,
-    DateTimeOffset AddedAt);
+    DateTimeOffset AddedAt,
+    decimal? UserAgreement = null,
+    decimal UserAgreementThreshold = 90m);
 
 public sealed record MedicalNecessityBucketItem(
     string Hsim,
@@ -97,7 +99,8 @@ public sealed record MedicalNecessityBucketItem(
     string? LogicText,
     decimal? Precision,
     decimal? Confidence,
-    DateTimeOffset AddedAt)
+    DateTimeOffset AddedAt,
+    decimal? UserAgreement = null)
 {
     public List<MedicalNecessityChildEvidence> ChildEvidence { get; init; } = [];
 }
@@ -117,6 +120,7 @@ public sealed class RuleDefinition
     public List<string> EligibleIndicationIds { get; set; } = [];
     public List<MedicalNecessityBucketItem> MedicalNecessityBucket { get; set; } = [];
     public decimal PrecisionThreshold { get; set; } = 90;
+    public decimal UserAgreementThreshold { get; set; } = 90;
     public bool UseConfidenceThreshold { get; set; }
     public decimal ConfidenceThreshold { get; set; } = 90;
     public bool UseSynapseUtilizationRateFilter { get; set; }
@@ -148,7 +152,8 @@ public sealed record RuleUpdateRequest(
     string UpdatedBy,
     bool UseSynapseUtilizationRateFilter = false,
     string UtilizationReferenceSource = UtilizationReferenceSources.Payer,
-    decimal SynapseUtilizationDelta = 0m);
+    decimal SynapseUtilizationDelta = 0m,
+    decimal UserAgreementThreshold = 90m);
 
 public sealed record EvaluationRequest(string RequestId);
 

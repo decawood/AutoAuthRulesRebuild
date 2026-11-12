@@ -9,7 +9,7 @@ The prototype has two related jobs:
 1. Show how customer-configurable AutoAuth rules can turn Synapse indication outputs into an authorization decision.
 2. Show how objective indication criteria from guideline XML can be rendered with performance metrics so product, clinical, and customer-facing teams can discuss trust, precision, recall, and guideline coverage using the same screen.
 
-The current app is a scaffold and simulator, not a production authorization engine. It uses local demo requests, local guideline XML exports, and a local precision/recall workbook.
+The current app is a scaffold and simulator, not a production authorization engine. It uses local demo requests, local guideline XML exports, and a local performance workbook containing precision, recall, and accuracy metrics.
 
 ## Users
 
@@ -32,7 +32,8 @@ Rules support:
 - Member segment scope.
 - Service line scope.
 - Optional guideline scope.
-- Precision / user agreement staging filter.
+- Precision staging threshold.
+- User agreement staging threshold.
 - Optional Synapse confidence staging filter as a secondary narrowing signal.
 - Optional Synapse versus existing utilization-rate staging filter, with one selected reviewer reference rate.
 - Rule-specific Medical Necessity Bucket membership.
@@ -73,7 +74,7 @@ Bucket behavior:
 
 - The bucket is scoped to one rule, not global.
 - A unique bucket item is identified by `HSIM + pathway node ID`.
-- Each bucket item stores HSIM, GCode/title display fields, pathway node ID, pathway text, list logic text/type, precision/confidence snapshot, and added timestamp.
+- Each bucket item stores HSIM, GCode/title display fields, pathway node ID, pathway text, list logic text/type, separate precision, user agreement, and confidence snapshots, and added timestamp.
 - `ALL` bucket items may also store child evidence rows with the selected evidence source, metric snapshots, threshold snapshots, and added timestamp.
 - Matching triggerable pathways are checked by default in the staging drawer.
 - Adding selected pathways skips duplicates.
@@ -113,14 +114,14 @@ Guideline display rules:
 
 The rule configuration and simulator use guideline HSIM values as backend identifiers and display GCodes with titles in the UI.
 
-### 6. Merge guideline criteria with precision and recall data
+### 6. Merge guideline criteria with precision, user agreement, and recall data
 
 The objective indications screen must use the local performance workbook in `Precision Recall Data/` when metrics are available.
 
 Performance matching rules:
 
 - The default demo mode uses deterministic projected sample metrics for all parsed XML indication rows.
-- A dev-only metric mode can overlay real precision / recall values from the workbook for comparison.
+- A dev-only metric mode can overlay real precision, accuracy (user agreement), and recall values from the workbook for comparison.
 - Match XML indication IDs to workbook `uid` values.
 - Prefer rows from `Indications vs Agreed Cases`.
 - Use `Indication Performance` as a fallback source.
@@ -129,15 +130,25 @@ Performance matching rules:
 - If an entire guideline has no matched performance rows, populate deterministic sample metrics so the screen remains demoable.
 - When sample metrics are used, show a single guideline-level "Sample metrics" badge, not a badge on every row.
 
+Projected found-rate rules:
+
+- Reduce deterministic leaf-level `# Met (AI)` sample rates and projected provider, payer, and provider-plus-payer rates by about 20% relative to their current values. Preserve stable row-level variation. Additional reductions are allowed when needed to keep a calculated parent rate lower.
+- For each top-level `1 or more` group in sample mode, target a 70% Synapse-found (`# Met (AI)`) parent rate and calculate it from its eligible children. Keep every terminal indication leaf under that group at or below 55%; preserve the leaves' relative variation while calibrating them. This target may raise leaf rates from their 20%-reduced starting values and takes precedence over the general parent-reduction rule below. If the 55% leaf cap makes 70% unattainable, keep the cap and display the calculated parent rate.
+- Treat `# Met (AI)` as the Synapse-found rate. In real metric mode, leave workbook-derived `# Met (AI)`, precision, user agreement, and recall unchanged. Provider, payer, and provider-plus-payer values remain projected demo rates in either mode.
+- Roll up each source independently. For `1 or more` and `ANY` groups, calculate the chance that at least one eligible child is found: `1 - product(1 - child rate)`. For `ALL` groups, multiply the required child rates. Rates are converted to probabilities for these calculations and displayed as percentages.
+- Assume child events are independent because the mock data has no joint distribution for criteria. Do not add Synapse, provider, and payer rates together; they are separate views of the same cases and may overlap.
+- Apply the same list-logic rollup to provider-plus-payer rates and keep the result no higher than either provider or payer. Exclude contextual `examples include` rows from parent calculations.
+- Except for the top-level sample `1 or more` Synapse target above, if an aggregated parent rate would exceed its prior projected value, deterministically reduce the child inputs further until the parent is no more than 80% of that prior value. Never increase child rates during this calibration. Conditions stated only in prose before a child list have no separate projected rate and are not an additional factor.
+- Preserve the existing API metric fields.
+
 Guideline-level metric cards should match the first top-level parent row metric when that parent row has metrics. This prevents confusion during demos where the top cards and the first visible parent criteria row appear to be summarizing the same thing. Aggregate guideline metrics may be used only as a fallback when there is no top-level parent metric.
 
 ### 7. Define objective performance terms
 
-The app must label user agreement and precision as the same concept for this demo.
-
 Definitions:
 
-- **Precision / User Agreement:** Of what Synapse selected, how much the human also selected.
+- **Precision:** Of what Synapse selected, how much the human also selected (positive predictive value).
+- **User agreement:** The percentage of all reviewed cases where Synapse and the human agreed (workbook Accuracy).
 - **Recall:** Of what the human selected, how much Synapse also selected.
 
 The definitions should be available near the corresponding metric labels, especially column headers and top metric cards.
@@ -155,6 +166,7 @@ Usage metric definitions:
 Usage projection rules:
 
 - Usage values are deterministic projected demo values until real provider/payer selection data is available.
+- Projected provider, payer, and provider-plus-payer leaf rates receive the relative reduction described in §6, then parent values follow the guideline's recognized list logic.
 - Projection should generally decrease as an indication appears deeper in the XML tree.
 - The decrease should be non-linear and should include stable row-level variation, so lower indications may occasionally have higher usage than nearby rows.
 - Provider + payer must never exceed either the provider-selected rate or the payer-selected rate.
@@ -173,7 +185,7 @@ Current threshold rules:
 
 `# Met (AI)` is descriptive volume context and may use an informational tone rather than quality thresholds.
 
-Synapse confidence is currently projected sample data. It remains in the UI as a secondary signal, but precision / user agreement is the primary automation metric for this prototype.
+Synapse confidence is currently projected sample data. It remains in the UI as a secondary signal; precision and user agreement are separate primary metrics for staging candidates in this prototype.
 
 ### 10. Preserve local-only data behavior
 
@@ -197,14 +209,14 @@ A precision-threshold rule fires when at least one saved Medical Necessity Bucke
 
 For a mixed-evidence `ALL` bucket item, pathway-met status means every saved child evidence row passed.
 
-The configured precision threshold, optional Synapse confidence threshold, and optional Synapse-versus-utilization filter are staging filters for finding candidates. They are stored with the rule as last-used filter settings, but they do not cause auto-approval unless the pathway has been added to the bucket.
+The configured precision threshold and user agreement threshold, optional Synapse confidence threshold, and optional Synapse-versus-utilization filter are staging filters for finding candidates. A normal candidate must meet both precision and user agreement thresholds. They are stored with the rule as last-used filter settings, but they do not cause auto-approval unless the pathway has been added to the bucket.
 
 ### Mixed-evidence ALL pathways
 
 An incomplete `ALL of the following` pathway may be added to the Medical Necessity Bucket only when every required non-example child has an explicit saved evidence source:
 
 - **Synapse:** the Synapse-produced pathway result must be met.
-- **Synapse exception:** the Synapse-produced pathway result must be met, and the saved exception remains auditable even when precision is below the current threshold.
+- **Synapse exception:** the Synapse-produced pathway result must be met, and the saved exception remains auditable when precision, user agreement, or both are below their current thresholds. Both values and thresholds are recorded.
 - **Provider attestation:** provider attestation for that child must be true, and Synapse pathway-met status is not required for that child.
 
 Provider attestation and below-threshold Synapse exceptions are explicit per child. They are not broad rule-level toggles.
@@ -248,6 +260,6 @@ The prototype is successful when a demo user can:
 - Run a demo request and understand why the decision happened.
 - Review an audit trail of local evaluations.
 - Search guideline XML exports and inspect objective AutoAuth criteria.
-- See precision/user-agreement and recall metrics beside the guideline criteria when workbook data exists.
+- See separate precision, user agreement, and recall metrics beside the guideline criteria when workbook data exists.
 - Understand when metrics are sample data versus matched workbook data.
 - Discuss objective indication trust using the guideline-like screen without needing to inspect XML or Excel directly.

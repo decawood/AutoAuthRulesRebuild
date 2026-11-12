@@ -35,8 +35,9 @@ public sealed record ObjectiveGuidelineNode(
 public sealed record ObjectiveGuidelineMetricSet(
     decimal? MetAi,
     decimal? Confidence,
-    decimal? AgreementAgree,
-    decimal? AgreementDisagree,
+    decimal? Precision,
+    decimal? UserAgreement,
+    decimal? UserDisagreement,
     decimal? Recall,
     int? TruePositive,
     int? FalsePositive,
@@ -51,6 +52,7 @@ public sealed record ObjectiveGuidelineMetricSet(
 
 public sealed record ObjectiveGuidelinePreview(
     decimal PrecisionThreshold,
+    decimal UserAgreementThreshold,
     bool UseConfidenceThreshold,
     decimal ConfidenceThreshold,
     bool UseSynapseUtilizationRateFilter,
@@ -60,8 +62,10 @@ public sealed record ObjectiveGuidelinePreview(
     int GuidelineCount,
     int PathwayCount,
     int PrecisionQualifiedCount,
+    int UserAgreementQualifiedCount,
     int ConfidenceQualifiedCount,
     int UtilizationQualifiedCount,
+    int SynapseExceptionCount,
     List<ObjectiveGuidelinePreviewGroup> Guidelines);
 
 public sealed record ObjectiveGuidelinePreviewGroup(
@@ -70,8 +74,10 @@ public sealed record ObjectiveGuidelinePreviewGroup(
     string Title,
     int PathwayCount,
     int PrecisionQualifiedCount,
+    int UserAgreementQualifiedCount,
     int ConfidenceQualifiedCount,
     int UtilizationQualifiedCount,
+    int SynapseExceptionCount,
     List<ObjectiveGuidelinePreviewNode> Nodes);
 
 public sealed record ObjectiveGuidelinePreviewNode(
@@ -81,6 +87,7 @@ public sealed record ObjectiveGuidelinePreviewNode(
     string? LogicType,
     string? LogicText,
     decimal? Precision,
+    decimal? UserAgreement,
     decimal? Confidence,
     decimal? MetAi,
     decimal? UtilizationReferenceRate,
@@ -88,6 +95,7 @@ public sealed record ObjectiveGuidelinePreviewNode(
     bool IsExample,
     bool IsTriggerable,
     bool IsPrecisionQualified,
+    bool IsUserAgreementQualified,
     bool IsConfidenceQualified,
     bool IsUtilizationQualified,
     int PathwayCount,
